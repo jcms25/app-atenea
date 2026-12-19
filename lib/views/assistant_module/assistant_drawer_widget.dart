@@ -20,6 +20,8 @@ import '../screens/configuracion_screen.dart';
 import '../screens/edit_profile_screen.dart';
 import '../screens/jornada_screen.dart';
 import '../screens/jornada_historial_screen.dart';
+import '../screens/dinning_section_screen/menu_screen.dart';
+import 'comedor_guarderia_screen.dart';
 
 class AssistantDrawerWidget extends StatelessWidget {
   const AssistantDrawerWidget({super.key});
@@ -101,6 +103,10 @@ class AssistantDrawerWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
           ...AppConstants.assistantDrawerAndBottomList.map((e) {
             return Consumer<AssistantController>(
               builder: (context, assistantController, child) {
@@ -129,7 +135,10 @@ class AssistantDrawerWidget extends StatelessWidget {
               Get.to(() => const ConfiguracionScreen());
             },
           ),
-          const Spacer(),
+                ],
+              ),
+            ),
+          ),
           Consumer<AssistantController>(
             builder: (context, assistantController, child) {
               List<String> availableRoles = AppSharedPreferences.getAvailableRoles();
@@ -285,6 +294,28 @@ class AssistantDrawerItemWidget extends StatelessWidget {
           _subopcion('Histórico de jornada', () {
             Get.back();
             Get.to(() => const JornadaHistorialScreen());
+          }),
+        ],
+      );
+    }
+    if (optionId == 5) {
+      return ExpansionTile(
+        visualDensity: const VisualDensity(vertical: -1),
+        leading: const Icon(Icons.restaurant_menu,
+            color: AppColors.secondary, size: 25),
+        collapsedIconColor: AppColors.secondary,
+        iconColor: AppColors.secondary,
+        title: Text(optionName,
+            style: AppTextStyle.getOutfit500(
+                textSize: 18, textColor: AppColors.secondary)),
+        children: [
+          _subopcion('Gestionar servicio', () {
+            Get.back();
+            Get.to(() => const ComedorGuarderiaScreen());
+          }),
+          _subopcion('Menú', () {
+            Get.back();
+            Get.to(() => const MenuScreen());
           }),
         ],
       );

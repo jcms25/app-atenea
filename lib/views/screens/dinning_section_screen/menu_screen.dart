@@ -12,7 +12,10 @@ import 'package:provider/provider.dart';
 import '../../../utils/app_images.dart';
 
 class MenuScreen extends StatefulWidget {
-  const MenuScreen({super.key});
+  const MenuScreen({super.key, this.embebida = false});
+
+  /// true cuando se muestra como pestaña de Comedor (sin barra propia).
+  final bool embebida;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -31,30 +34,8 @@ class _MenuScreenState extends State<MenuScreen> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return PopScope(
-        canPop: true,
-        onPopInvokedWithResult: (ctx, res) {
-          studentParentTeacherController?.setDinningMenuResponse(
-              dinningMenuResponse: null);
-          studentParentTeacherController?.setIsLoading(isLoading: false);
-        },
-        child: Scaffold(
-          appBar: CustomAppBarWidget(
-            onLeadingIconClicked: () {
-              studentParentTeacherController?.setDinningMenuResponse(
-                  dinningMenuResponse: null);
-              studentParentTeacherController?.setIsLoading(isLoading: false);
-              Get.back();
-            },
-            title: Text(
-              'Comedor',
-              style: AppTextStyle.getOutfit600(
-                  textSize: 20, textColor: AppColors.white),
-            ),
-          ),
-          body: Stack(
+  Widget _cuerpo() {
+    return Stack(
             children: [
               SizedBox(
                 width: MediaQuery.sizeOf(context).width,
@@ -200,7 +181,34 @@ class _MenuScreenState extends State<MenuScreen> {
                 },
               )
             ],
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.embebida) return _cuerpo();
+    return PopScope(
+        canPop: true,
+        onPopInvokedWithResult: (ctx, res) {
+          studentParentTeacherController?.setDinningMenuResponse(
+              dinningMenuResponse: null);
+          studentParentTeacherController?.setIsLoading(isLoading: false);
+        },
+        child: Scaffold(
+          appBar: CustomAppBarWidget(
+            onLeadingIconClicked: () {
+              studentParentTeacherController?.setDinningMenuResponse(
+                  dinningMenuResponse: null);
+              studentParentTeacherController?.setIsLoading(isLoading: false);
+              Get.back();
+            },
+            title: Text(
+              'Comedor',
+              style: AppTextStyle.getOutfit600(
+                  textSize: 20, textColor: AppColors.white),
+            ),
           ),
+          body: _cuerpo(),
         ));
   }
 }

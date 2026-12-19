@@ -2753,6 +2753,139 @@ String getSelectedFieldName(SelectOptionFromCategory1? selectedCategory) {
     }
   }
 
+  /// GET /scl-api/v1/secretaria/solicitudes
+  Future<dynamic> getSecretariaSolicitudes({
+    required String token,
+    required String cookie,
+  }) async {
+    try {
+      final Response response = await get(
+        Uri.parse('${liveBaseUrl}secretaria/solicitudes'),
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': 'Basic $token',
+          'Cookie': cookie,
+        },
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// POST /scl-api/v1/secretaria/solicitudes/resolver  (accion: activar | rechazar)
+  Future<dynamic> postSecretariaSolicitudResolver({
+    required String token,
+    required String cookie,
+    required int id,
+    required String accion,
+  }) async {
+    try {
+      final Response response = await post(
+        Uri.parse('${liveBaseUrl}secretaria/solicitudes/resolver'),
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': 'Basic $token',
+          'Cookie': cookie,
+        },
+        body: <String, String>{'id': id.toString(), 'accion': accion},
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// GET /scl-api/v1/secretaria/dieta-blanda
+  Future<dynamic> getSecretariaDietaBlanda({
+    required String token,
+    required String cookie,
+  }) async {
+    try {
+      final Response response = await get(
+        Uri.parse('${liveBaseUrl}secretaria/dieta-blanda'),
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': 'Basic $token',
+          'Cookie': cookie,
+        },
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// POST /scl-api/v1/secretaria/dieta-blanda/resolver  (accion: confirmar | rechazar; motivo solo al rechazar)
+  Future<dynamic> postSecretariaDietaBlandaResolver({
+    required String token,
+    required String cookie,
+    required int id,
+    required String accion,
+    String motivo = '',
+  }) async {
+    try {
+      final Response response = await post(
+        Uri.parse('${liveBaseUrl}secretaria/dieta-blanda/resolver'),
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': 'Basic $token',
+          'Cookie': cookie,
+        },
+        body: <String, String>{
+          'id': id.toString(),
+          'accion': accion,
+          'motivo': motivo,
+        },
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// GET /scl-api/v1/secretaria/dieta-blanda/adjunto?id=  (informe médico en base64)
+  Future<dynamic> getSecretariaDietaBlandaAdjunto({
+    required String token,
+    required String cookie,
+    required int id,
+  }) async {
+    try {
+      final Response response = await get(
+        Uri.parse('${liveBaseUrl}secretaria/dieta-blanda/adjunto?id=$id'),
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': 'Basic $token',
+          'Cookie': cookie,
+        },
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// GET /scl-api/v1/secretaria/pedido?fecha=YYYY-MM-DD  (pedido al cátering del día, solo lectura)
+  Future<dynamic> getSecretariaPedido({
+    required String token,
+    required String cookie,
+    required String fecha,
+  }) async {
+    try {
+      final Response response = await get(
+        Uri.parse('${liveBaseUrl}secretaria/pedido?fecha=$fecha'),
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': 'Basic $token',
+          'Cookie': cookie,
+        },
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
   /// GET /scl-api/v1/solicitudes/mis-solicitudes
   Future<dynamic> getSolicitudesMisSolicitudes({
     required String token,
@@ -2776,6 +2909,249 @@ String getSelectedFieldName(SelectOptionFromCategory1? selectedCategory) {
       } else {
         return {'status': false, 'Message': 'Something went wrong'};
       }
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// Dieta blanda (familias): lee la respuesta; los rechazos de negocio llegan con código 200
+  dynamic _respuestaDietaBlanda(Response response) {
+    if (response.statusCode == 200) {
+      return json.decode(response.body);
+    } else if (response.statusCode == 401) {
+      sessionExpired();
+      return {'status': false, 'Message': 'Session Expired.'};
+    }
+    return {'status': false, 'Message': 'Something went wrong'};
+  }
+
+  /// GET /scl-api/v1/diningblanda
+  Future<dynamic> getDietaBlandaMias({
+    required String token,
+    required String cookie,
+  }) async {
+    try {
+      final Response response = await get(
+        Uri.parse('${liveBaseUrl}diningblanda'),
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': 'Basic $token',
+          'Cookie': cookie,
+        },
+      );
+      return _respuestaDietaBlanda(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// POST /scl-api/v1/diningblanda (multipart: el informe médico va en "adjunto")
+  Future<dynamic> postDietaBlandaEnviar({
+    required String token,
+    required String cookie,
+    required Map<String, String> campos,
+    required String adjuntoPath,
+  }) async {
+    try {
+      final request =
+          MultipartRequest('POST', Uri.parse('${liveBaseUrl}diningblanda'));
+      request.headers['Authorization'] = 'Basic $token';
+      request.headers['Cookie'] = cookie;
+      request.fields.addAll(campos);
+      request.files.add(await MultipartFile.fromPath('adjunto', adjuntoPath));
+      final streamed = await request.send();
+      final response = await Response.fromStream(streamed);
+      return _respuestaDietaBlanda(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// POST /scl-api/v1/diningblanda/cancel
+  Future<dynamic> postDietaBlandaCancelar({
+    required String token,
+    required String cookie,
+    required String id,
+  }) async {
+    try {
+      final Response response = await post(
+        Uri.parse('${liveBaseUrl}diningblanda/cancel'),
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': 'Basic $token',
+          'Cookie': cookie,
+        },
+        body: {'id': id},
+      );
+      return _respuestaDietaBlanda(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// Comedor de guardería (asistentas).
+  Map<String, String> _cabecerasComedorGuarderia(String token, String cookie) =>
+      <String, String>{
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        'Authorization': 'Basic $token',
+        'Cookie': cookie,
+      };
+
+  /// GET /scl-api/v1/diningstudents?current_role=assistant&dining_date=dd/mm/aaaa
+  /// Sin class_id: el servidor devuelve las tres clases de guardería.
+  Future<dynamic> getComedorGuarderia({
+    required String token,
+    required String cookie,
+    required String fecha,
+  }) async {
+    try {
+      final Response response = await get(
+        Uri.parse(
+            '${liveBaseUrl}diningstudents?current_role=assistant&dining_date=${Uri.encodeQueryComponent(fecha)}'),
+        headers: _cabecerasComedorGuarderia(token, cookie),
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// POST /scl-api/v1/diningservice (un niño): asistencia del día.
+  Future<dynamic> postComedorGuarderiaAsistencia({
+    required String token,
+    required String cookie,
+    required String fecha,
+    required int studentId,
+    required bool asiste,
+  }) async {
+    try {
+      final Response response = await post(
+        Uri.parse('${liveBaseUrl}diningservice'),
+        headers: _cabecerasComedorGuarderia(token, cookie),
+        body: {
+          'dining_date': fecha,
+          'current_role': 'assistant',
+          'atten[0]': asiste ? '1' : '0',
+          'student_id[0]': '$studentId',
+          'class_id[0]': '',
+        },
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// POST /scl-api/v1/guarderia/tipo: cambia el tipo de menú desde esa fecha.
+  Future<dynamic> postGuarderiaTipo({
+    required String token,
+    required String cookie,
+    required String fecha,
+    required int studentId,
+    required int idTipo,
+  }) async {
+    try {
+      final Response response = await post(
+        Uri.parse('${liveBaseUrl}guarderia/tipo'),
+        headers: _cabecerasComedorGuarderia(token, cookie),
+        body: {
+          'student_id': '$studentId',
+          'id_tipo': '$idTipo',
+          'dining_date': fecha,
+        },
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// POST /scl-api/v1/guarderia/tipo-dia: excepción de menú de un solo día
+  /// (id_tipo 0 = quitar la excepción).
+  Future<dynamic> postGuarderiaTipoDia({
+    required String token,
+    required String cookie,
+    required String fecha,
+    required int studentId,
+    required int idTipo,
+  }) async {
+    try {
+      final Response response = await post(
+        Uri.parse('${liveBaseUrl}guarderia/tipo-dia'),
+        headers: _cabecerasComedorGuarderia(token, cookie),
+        body: {
+          'student_id': '$studentId',
+          'id_tipo': '$idTipo',
+          'dining_date': fecha,
+        },
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// Registro diario de comedor (perfil Secretaría): GET /scl-api/v1/secretaria/registro?dining_date=dd/mm/aaaa
+  /// Devuelve fijos, sueltos, guardería, tipos, total, cerrado y mensaje.
+  Future<dynamic> getSecretariaRegistro({
+    required String token,
+    required String cookie,
+    required String fecha,
+  }) async {
+    try {
+      final Response response = await get(
+        Uri.parse(
+            '${liveBaseUrl}secretaria/registro?dining_date=${Uri.encodeQueryComponent(fecha)}'),
+        headers: _cabecerasComedorGuarderia(token, cookie),
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// POST /scl-api/v1/secretaria/registro: guarda la asistencia de varios alumnos de una vez.
+  /// [cambios] lleva, por alumno, 'id' (wp_usr_id) y 'asiste'.
+  Future<dynamic> postSecretariaRegistro({
+    required String token,
+    required String cookie,
+    required String fecha,
+    required List<Map<String, dynamic>> cambios,
+  }) async {
+    try {
+      final Map<String, String> body = {
+        'dining_date': fecha,
+        'current_role': 'secretaria',
+      };
+      for (int i = 0; i < cambios.length; i++) {
+        body['atten[$i]'] = cambios[i]['asiste'] == true ? '1' : '0';
+        body['student_id[$i]'] = '${cambios[i]['id']}';
+        body['class_id[$i]'] = '';
+      }
+      final Response response = await post(
+        Uri.parse('${liveBaseUrl}secretaria/registro'),
+        headers: _cabecerasComedorGuarderia(token, cookie),
+        body: body,
+      );
+      return _respuestaJornada(response);
+    } catch (exception) {
+      return {'status': false, 'Message': 'Exception: $exception'};
+    }
+  }
+
+  /// GET /scl-api/v1/secretaria/registro/buscar?q=...: busca alumnos ocasionales por nombre.
+  Future<dynamic> getSecretariaRegistroBuscar({
+    required String token,
+    required String cookie,
+    required String texto,
+  }) async {
+    try {
+      final Response response = await get(
+        Uri.parse(
+            '${liveBaseUrl}secretaria/registro/buscar?q=${Uri.encodeQueryComponent(texto)}'),
+        headers: _cabecerasComedorGuarderia(token, cookie),
+      );
+      return _respuestaJornada(response);
     } catch (exception) {
       return {'status': false, 'Message': 'Exception: $exception'};
     }

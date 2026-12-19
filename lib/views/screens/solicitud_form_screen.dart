@@ -4,6 +4,7 @@ import 'package:colegia_atenea/services/app_shared_preferences.dart';
 import 'package:colegia_atenea/utils/app_colors.dart';
 import 'package:colegia_atenea/utils/app_textstyle.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_loader.dart';
+import 'package:colegia_atenea/views/screens/dinning_section_screen/manage_service_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -307,7 +308,8 @@ class _SolicitudFormScreenState extends State<SolicitudFormScreen> {
                           _buildSelectorActividades(),
                           const SizedBox(height: 16),
                         ],
-                        if (widget.formulario.requiereTipo) ...[
+                        if (widget.formulario.requiereTipo &&
+                            widget.formulario.slug != 'gabinete') ...[
                           _buildSeccion('Tipo de servicio'),
                           _buildSelectorTipo(),
                           const SizedBox(height: 16),
@@ -477,6 +479,46 @@ class _SolicitudFormScreenState extends State<SolicitudFormScreen> {
     );
   }
 
+  // Días sueltos no se solicita con formulario: Comedor se gestiona en
+  // Gestionar Servicio y Aula Matinal no requiere solicitud previa.
+  void _seleccionarTipo(String value) {
+    if (value == 'dias_sueltos') {
+      if (widget.formulario.slug == 'comedor') {
+        Get.to(() => ManageServiceScreen());
+        return;
+      }
+      if (widget.formulario.slug == 'aula_matinal') {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(
+              'Días sueltos',
+              style: AppTextStyle.getOutfit600(
+                  textSize: 17, textColor: AppColors.secondary),
+            ),
+            content: Text(
+              'No es necesario solicitar este servicio con anterioridad. '
+              'Puede acudir al aula matinal e indicarle al personal para que '
+              'tome nota de la asistencia en este día.',
+              style: AppTextStyle.getOutfit400(
+                  textSize: 14, textColor: AppColors.secondary),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('Entendido',
+                    style: AppTextStyle.getOutfit600(
+                        textSize: 14, textColor: AppColors.primary)),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+    }
+    setState(() => tipoSeleccionado = value);
+  }
+
   Widget _buildSelectorTipo() {
     return Row(
       children: [
@@ -491,7 +533,7 @@ class _SolicitudFormScreenState extends State<SolicitudFormScreen> {
     final bool selected = tipoSeleccionado == value;
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => tipoSeleccionado = value),
+        onTap: () => _seleccionarTipo(value),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(

@@ -13,6 +13,8 @@ import 'package:colegia_atenea/views/custom_widgets/custom_button_widget.dart';
 import 'package:colegia_atenea/views/screens/configuracion_screen.dart';
 import 'package:colegia_atenea/views/screens/jornada_screen.dart';
 import 'package:colegia_atenea/views/screens/jornada_historial_screen.dart';
+import 'package:colegia_atenea/views/screens/comedor_secretaria_screen.dart';
+import 'package:colegia_atenea/views/screens/solicitudes_secretaria_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -20,6 +22,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:colegia_atenea/main.dart';
 import 'package:colegia_atenea/utils/jornada_deeplink.dart';
+import 'package:colegia_atenea/utils/solicitudes_secretaria_deeplink.dart';
+import 'package:colegia_atenea/utils/dieta_blanda_secretaria_deeplink.dart';
 
 /// Escritorio y menú lateral de los perfiles `secretaria` y `personal_no_docente`.
 /// Mismo estilo que el escritorio y el menú de Profesor.
@@ -34,20 +38,26 @@ class _PersonalMainScreenState extends State<PersonalMainScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool _cerrando = false;
   
-  Worker? _avisoJornada;
+  Worker? _avisoPendiente;
 
   @override
   void initState() {
     super.initState();
-    // Aviso de fichaje: con la app recién abierta (cerrada antes) y con la app ya abierta
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => abrirJornadaSiPendiente());
-    _avisoJornada = ever(pendingDeepLink, (_) => abrirJornadaSiPendiente());
+    // Avisos (fichaje y solicitudes): con la app recién abierta (cerrada antes) y con la app ya abierta
+    WidgetsBinding.instance.addPostFrameCallback((_) => _atenderAviso());
+    _avisoPendiente = ever(pendingDeepLink, (_) => _atenderAviso());
+  }
+
+  void _atenderAviso() {
+    if (abrirJornadaSiPendiente()) return;
+    if (_role != 'secretaria') return;
+    if (abrirSolicitudesSecretariaSiPendiente()) return;
+    abrirDietasBlandasSecretariaSiPendiente();
   }
 
   @override
   void dispose() {
-    _avisoJornada?.dispose();
+    _avisoPendiente?.dispose();
     super.dispose();
   }
 
@@ -81,6 +91,14 @@ class _PersonalMainScreenState extends State<PersonalMainScreen> {
 
   void _abrirJornada() {
     Get.to(() => const JornadaScreen());
+  }
+
+  void _abrirSolicitudes() {
+    Get.to(() => const SolicitudesSecretariaScreen());
+  }
+
+  void _abrirComedor([int pestana = 0]) {
+    Get.to(() => ComedorSecretariaScreen(pestanaInicial: pestana));
   }
 
   Future<void> _cambiarPerfil(String nuevoRol) async {
@@ -224,6 +242,57 @@ class _PersonalMainScreenState extends State<PersonalMainScreen> {
                   titulo: 'Escritorio',
                   onTap: () => Navigator.of(context).pop(),
                 ),
+                if (_role == 'secretaria')
+                  _opcion(
+                    icono: const Icon(Icons.assignment_outlined,
+                        color: AppColors.secondary, size: 25),
+                    titulo: 'Solicitudes',
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      _abrirSolicitudes();
+                    },
+                  ),
+                if (_role == 'secretaria')
+                  ExpansionTile(
+                    visualDensity: const VisualDensity(vertical: -1),
+                    leading: const Icon(Icons.restaurant_outlined,
+                        color: AppColors.secondary, size: 25),
+                    collapsedIconColor: AppColors.secondary,
+                    iconColor: AppColors.secondary,
+                    title: Text('Comedor',
+                        style: AppTextStyle.getOutfit500(
+                            textSize: 18, textColor: AppColors.secondary)),
+                    children: [
+                      _opcion(
+                        titulo: 'Pedido de hoy',
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _abrirComedor(0);
+                        },
+                      ),
+                      _opcion(
+                        titulo: 'Gestionar servicio',
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _abrirComedor(1);
+                        },
+                      ),
+                      _opcion(
+                        titulo: 'Dieta blanda',
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _abrirComedor(2);
+                        },
+                      ),
+                      _opcion(
+                        titulo: 'Menú',
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _abrirComedor(3);
+                        },
+                      ),
+                    ],
+                  ),
                 ExpansionTile(
                   visualDensity: const VisualDensity(vertical: -1),
                   leading: SvgPicture.asset(
@@ -336,6 +405,49 @@ class _PersonalMainScreenState extends State<PersonalMainScreen> {
     );
   }
 
+  Widget _tarjeta(
+      {required IconData icono,
+      required String titulo,
+      required String subtitulo,
+      required VoidCallback onTap,
+      double arriba = 20}) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, arriba, 20, 20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.primary, width: 1.2),
+          ),
+          child: Row(
+            children: [
+              Icon(icono, size: 32, color: AppColors.primary),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(titulo,
+                        style: AppTextStyle.getOutfit600(
+                            textSize: 17, textColor: AppColors.secondary)),
+                    const SizedBox(height: 4),
+                    Text(subtitulo,
+                        style: AppTextStyle.getOutfit400(
+                            textSize: 14, textColor: AppColors.secondary)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _encabezado(BuildContext context) {
     final variosPerfiles = AppSharedPreferences.getAvailableRoles().length > 1;
     return Container(
@@ -418,45 +530,28 @@ class _PersonalMainScreenState extends State<PersonalMainScreen> {
           Column(
             children: [
               _encabezado(context),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: _abrirJornada,
-                  child: Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      border:
-                          Border.all(color: AppColors.primary, width: 1.2),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.schedule,
-                            size: 32, color: AppColors.primary),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Mi jornada de hoy',
-                                  style: AppTextStyle.getOutfit600(
-                                      textSize: 17,
-                                      textColor: AppColors.secondary)),
-                              const SizedBox(height: 4),
-                              Text('Ficha tu entrada y tu salida',
-                                  style: AppTextStyle.getOutfit400(
-                                      textSize: 14,
-                                      textColor: AppColors.secondary)),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right),
-                      ],
-                    ),
-                  ),
-                ),
+              _tarjeta(
+                icono: Icons.schedule,
+                titulo: 'Mi jornada de hoy',
+                subtitulo: 'Ficha tu entrada y tu salida',
+                onTap: _abrirJornada,
               ),
+              if (_role == 'secretaria')
+                _tarjeta(
+                  icono: Icons.assignment_outlined,
+                  titulo: 'Solicitudes',
+                  subtitulo: 'Revisa las solicitudes de servicios',
+                  onTap: _abrirSolicitudes,
+                  arriba: 0,
+                ),
+              if (_role == 'secretaria')
+                _tarjeta(
+                  icono: Icons.restaurant_outlined,
+                  titulo: 'Comedor',
+                  subtitulo: 'Pedido de hoy, gestión del servicio, dietas blandas y menú',
+                  onTap: () => _abrirComedor(),
+                  arriba: 0,
+                ),
             ],
           ),
           if (_cerrando)

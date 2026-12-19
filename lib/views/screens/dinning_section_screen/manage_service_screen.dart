@@ -57,6 +57,8 @@ class _ManageServiceScreenState extends State<ManageServiceScreen> {
               dinningMonth: null);
           studentParentTeacherController?.setDinningSettings(
               dinningSettings: null);
+          studentParentTeacherController?.setDinningNoServiceMessage(
+              message: null);
         },
         child: Scaffold(
           appBar: CustomAppBarWidget(
@@ -73,6 +75,8 @@ class _ManageServiceScreenState extends State<ManageServiceScreen> {
                   dinningMonth: null);
               studentParentTeacherController?.setDinningSettings(
                   dinningSettings: null);
+              studentParentTeacherController?.setDinningNoServiceMessage(
+                  message: null);
               Get.back();
             },
             title: Text(
@@ -136,7 +140,10 @@ class _ManageServiceScreenState extends State<ManageServiceScreen> {
                               .dinningStudentList.isEmpty
                           ? Center(
                               child: Text(
-                                'Filtrar datos de comedor',
+                                studentParentTeacherController
+                                        .dinningNoServiceMessage ??
+                                    'Filtrar datos de comedor',
+                                textAlign: TextAlign.center,
                                 style: AppTextStyle.getOutfit500(
                                     textSize: 16,
                                     textColor: AppColors.secondary),

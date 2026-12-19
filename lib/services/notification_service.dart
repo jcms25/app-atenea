@@ -97,6 +97,10 @@ class NotificationService {
         return "servicios_contratados";
       case "Jornada":
         return "jornada";
+      case "Dieta blanda":
+        return "dieta_blanda";
+      case "Solicitud pendiente":
+        return "solicitudes_secretaria";
       default:
         return "dashboard";
     }
@@ -135,6 +139,10 @@ class NotificationService {
         return "servicios_contratados";
       case "Jornada":
         return "jornada";
+      case "Dieta blanda":
+        return "dieta_blanda";
+      case "Solicitud pendiente":
+        return "solicitudes_secretaria";
       default:
         return "dashboard";
     }

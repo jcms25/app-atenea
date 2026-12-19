@@ -251,6 +251,7 @@ class WorldLanguage extends Translations {
           'subMenuDrawer33' : 'Contracted Services',
           'subMenuDrawer34' : 'Invoices',
           'subMenuDrawer35' : 'Initial Assessment',
+          'subMenuDrawer36' : 'Soft diet',
 
 
           //Assistant Module Strings
@@ -484,7 +485,7 @@ class WorldLanguage extends Translations {
           'subMenuDrawer7' : 'Evaluaciones',
           'subMenuDrawer8' : 'Ausencias',
           'subMenuDrawer9' : 'Transporte',
-          'subMenuDrawer10' : 'Menu',
+          'subMenuDrawer10' : 'Menú',
           'subMenuDrawer11' : 'Gestionar Servicio',
           'subMenuDrawer12' : 'Mi Horario',
           'subMenuDrawer13' : 'Seguimiento',
@@ -515,6 +516,7 @@ class WorldLanguage extends Translations {
           'subMenuDrawer33' : 'Servicios contratados',
           'subMenuDrawer34' : 'Recibos', 
           'subMenuDrawer35' : 'Evaluación Inicial',
+          'subMenuDrawer36' : 'Dieta blanda',
 
           // //drawer option
           // 'drawerOption1' : 'Desk',

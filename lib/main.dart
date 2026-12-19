@@ -35,6 +35,8 @@ final RxString pendingClassId = ''.obs;
 final RxString pendingStudentId = ''.obs;
 final RxString pendingStudentName = ''.obs;
 final RxString pendingClassName = ''.obs;
+// Se incrementa al tocar un aviso de dieta blanda: si la pantalla ya está abierta, recarga su lista
+final RxInt dietaBlandaRefrescar = 0.obs;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

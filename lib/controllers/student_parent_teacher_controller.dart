@@ -3174,7 +3174,9 @@ void setEventsAccordingDate({required List<EventListItem> eventData}) {
                 'Content-Type':
                     'application/x-www-form-urlencoded; charset=UTF-8',
                 'Authorization': "Basic $token",
-                'Cookie': userdata?.cookies ?? ""
+                'Cookie': userdata?.cookies ??
+                    AppSharedPreferences.getUserData()?.cookies ??
+                    ""
               },
               endPoint:
                   "${Api.dinningMonthEndPoint}?month=$month&year=$year")
@@ -3207,7 +3209,9 @@ void setEventsAccordingDate({required List<EventListItem> eventData}) {
                 'Content-Type':
                     'application/x-www-form-urlencoded; charset=UTF-8',
                 'Authorization': "Basic $token",
-                'Cookie': userdata?.cookies ?? ""
+                'Cookie': userdata?.cookies ??
+                    AppSharedPreferences.getUserData()?.cookies ??
+                    ""
               },
               endPoint: Api.dinningSectionEndPoint)
           .then((response) {
@@ -3336,10 +3340,19 @@ void setEventsAccordingDate({required List<EventListItem> eventData}) {
     notifyListeners();
   }
 
+  //message shown when the selected day has no dinning service
+  String? dinningNoServiceMessage;
+
+  void setDinningNoServiceMessage({required String? message}) {
+    dinningNoServiceMessage = message;
+    notifyListeners();
+  }
+
 //get dinning student list
   Future<void> getDinningStudentList(
       {required String classId, required DateTime date}) async {
     try {
+      dinningNoServiceMessage = null;
       setIsLoading(isLoading: true);
       String token = AppSharedPreferences.getBasicAthToken() ?? "";
       String day = date.day.toString().padLeft(2, '0');
@@ -3371,6 +3384,9 @@ void setEventsAccordingDate({required List<EventListItem> eventData}) {
               dinningSettings: dinningStudentListResponse.diningSettings);
           setMapOfStatusOfStudentDinning(
               mapOfStatusOfStudentDinning: studentDinningStatus);
+        } else if (response['sin_servicio'] == true) {
+          setDinningNoServiceMessage(
+              message: response['Message'] ?? response['message'] ?? "");
         } else {
           AppConstants.showCustomToast(
               status: false,

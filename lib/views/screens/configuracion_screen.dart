@@ -21,6 +21,9 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
   bool _biometricEnabled = AppSharedPreferences.getBiometricEnabled();
   // null = la cuenta no tiene jornada (o no hubo respuesta): el interruptor no se muestra.
   bool? _avisosJornada;
+  // Hasta que no responde el servidor no se pinta ningún ajuste, para que
+  // aparezcan todos a la vez.
+  bool _cargando = true;
 
   @override
   void initState() {
@@ -47,6 +50,8 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
     } catch (_) {
       // Sin respuesta: el interruptor simplemente no se muestra.
     }
+    if (!mounted) return;
+    setState(() => _cargando = false);
   }
 
   Future<void> _onAvisosJornadaChanged(bool valor) async {
@@ -147,7 +152,10 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
         ),
         onLeadingIconClicked: () => Get.back(),
       ),
-      body: ListView(
+      body: _cargando
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary))
+          : ListView(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
         children: [
           SwitchListTile(

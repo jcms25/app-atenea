@@ -20,6 +20,7 @@ import 'package:colegia_atenea/views/screens/class_menu_screens/student_list_scr
 import 'package:colegia_atenea/views/screens/class_menu_screens/subject_list_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/teacher_list_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/transportation_screen.dart';
+import 'package:colegia_atenea/views/screens/dinning_section_screen/dieta_blanda_screen.dart';
 import 'package:colegia_atenea/views/screens/dinning_section_screen/manage_service_screen.dart';
 import 'package:colegia_atenea/views/screens/dinning_section_screen/menu_screen.dart';
 import 'package:colegia_atenea/views/screens/edit_profile_screen.dart';
@@ -627,6 +628,16 @@ class CustomDrawerWidget extends StatelessWidget {
             subMenu.add(drawerMenuOption);
           }
         }
+        if (roleType == RoleType.parent) {
+          for (var e in AppConstants.dinningSubMenuListParent) {
+            DrawerMenuOption drawerMenuOption = DrawerMenuOption.fromJson(e);
+            drawerMenuOption.classId = classId;
+            drawerMenuOption.wpUserId = studentId;
+            drawerMenuOption.className = className;
+            drawerMenuOption.studentName = studentName;
+            subMenu.add(drawerMenuOption);
+          }
+        }
       } else if (roleType == RoleType.parent &&
           teacherDrawerMenuName == "subMenuDrawer16".tr) {
         for (var e in AppConstants.subMenuListProducts) {
@@ -933,10 +944,14 @@ class CustomDrawerWidget extends StatelessWidget {
         Get.to(() => TransportationScreen());
         break;
       case "Menu":
+      case "Menú":
         Get.to(() => MenuScreen());
         break;
       case "Gestionar Servicio":
         Get.to(() => ManageServiceScreen());
+        break;
+      case "Dieta blanda":
+        Get.to(() => const DietaBlandaScreen());
         break;
       case "Mi Horario":
         Get.to(() => TeacherScheduleScreen());

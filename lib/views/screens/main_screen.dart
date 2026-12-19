@@ -27,6 +27,7 @@ import 'class_menu_screens/grade_screen.dart';
 import 'parent_student_info_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/classroom_events_screen.dart';
 import 'package:colegia_atenea/views/screens/autorizaciones_screen.dart';
+import 'package:colegia_atenea/views/screens/dinning_section_screen/dieta_blanda_screen.dart';
 import 'package:colegia_atenea/views/screens/solicitudes_screen.dart';
 import 'package:colegia_atenea/views/screens/servicios_contratados_screen.dart';
 import 'package:colegia_atenea/views/screens/tutorias_padre_screen.dart';
@@ -179,6 +180,17 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     // donde el padre ve el nuevo estado (activada / cancelada / rechazada)
     if (destination == "solicitudes") {
       Get.to(() => const SolicitudesScreen(initialTabIndex: 1));
+      return;
+    }
+
+    // Dieta blanda: la familia ve en "Mis solicitudes" que el colegio ha
+    // confirmado o rechazado su solicitud
+    if (destination == "dieta_blanda") {
+      pendingTutoriaAccion.value = '';
+      if (role == RoleType.parent) {
+        dietaBlandaRefrescar.value++;
+        Get.to(() => const DietaBlandaScreen(initialTabIndex: 1));
+      }
       return;
     }
 

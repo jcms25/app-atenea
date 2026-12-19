@@ -166,7 +166,8 @@ class AppConstants {
     OptionModel(optionId: 1, optionName: 'asClassTitle'.tr, optionIcon: AppImages.asClassesActive),
     OptionModel(optionId: 2, optionName: 'option1'.tr,optionIcon: AppImages.asMessageActive),
     OptionModel(optionId: 3, optionName: 'reportOption'.tr, optionIcon: AppImages.asStickyIcon),
-    OptionModel(optionId: 4, optionName: 'Mi jornada', optionIcon: AppImages.jornada)
+    OptionModel(optionId: 4, optionName: 'Mi jornada', optionIcon: AppImages.jornada),
+    OptionModel(optionId: 5, optionName: 'Comedor', optionIcon: '')
   ];
   
   //Drawer List
@@ -330,6 +331,11 @@ class AppConstants {
   static List<Map<String, String>> dinningSubMenuListTeacher = [
     {"name": 'subMenuDrawer11'.tr},
     {"name": 'subMenuDrawer10'.tr}
+  ];
+
+  //dinning sub menu list: only parent
+  static List<Map<String, String>> dinningSubMenuListParent = [
+    {"name": 'subMenuDrawer36'.tr}
   ];
 
   //store sub menu list : parent

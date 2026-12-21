@@ -5,7 +5,7 @@ import TPVVInLibrary
 
 
 @UIApplicationMain
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   
     var flutterResult : FlutterResult?
     
@@ -17,13 +17,18 @@ import TPVVInLibrary
     // Configure Firebase
     FirebaseApp.configure()
 
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  // UIScene: los plugins y los canales se registran cuando Flutter crea su motor implícito
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     // Register Flutter plugins
-    GeneratedPluginRegistrant.register(with: self)
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
     // Set up the MethodChannel for native sorting
-    let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
-    let sortingChannel = FlutterMethodChannel(name: "native_sorting", binaryMessenger: controller.binaryMessenger)
-    let channel = FlutterMethodChannel(name: "com.example.payment", binaryMessenger: controller.binaryMessenger)
+    let messenger = engineBridge.applicationRegistrar.messenger()
+    let sortingChannel = FlutterMethodChannel(name: "native_sorting", binaryMessenger: messenger)
+    let channel = FlutterMethodChannel(name: "com.example.payment", binaryMessenger: messenger)
     
       //sorting according to spanish character
       sortingChannel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
@@ -80,8 +85,6 @@ import TPVVInLibrary
           }
       }
       
-
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   /// Native sorting function using `localizedStandardCompare`

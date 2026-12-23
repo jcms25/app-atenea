@@ -388,13 +388,15 @@ class AddToCart {
 
 class Extensions {
   WpspBundle? wpspBundle;
+  bool? precioEmpresa;
 
-  Extensions({this.wpspBundle});
+  Extensions({this.wpspBundle, this.precioEmpresa});
 
   Extensions.fromJson(Map<String, dynamic> json) {
     wpspBundle = json['wpsp_bundle'] != null
         ? WpspBundle.fromJson(json['wpsp_bundle'])
         : null;
+    precioEmpresa = json['atenea']?['precio_empresa'] == true;
   }
 
   Map<String, dynamic> toJson() {

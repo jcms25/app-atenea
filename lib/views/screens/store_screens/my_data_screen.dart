@@ -56,7 +56,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
       storeController = Provider.of<StoreController>(context, listen: false);
       storeController?.getBillingDetails(
           parentWpUserId:
-              studentParentTeacherController?.userdata?.parentWpUsrId ?? "").then((res){
+              studentParentTeacherController?.userdata?.storeWpUserId ?? "").then((res){
                 BillingDetail? billingDetail = storeController?.billingDetail;
                 nameController?.text = billingDetail?.billingFirstName ?? "";
                 lastNameController?.text = billingDetail?.billingLastName ?? "";
@@ -375,7 +375,7 @@ class _MyDataScreenState extends State<MyDataScreen> {
                                                 ?.validate() ??
                                             false) {
                                           await storeController.editBillingDetails(
-                                              wpUserId: studentParentTeacherController.userdata?.parentWpUsrId ?? "",
+                                              wpUserId: studentParentTeacherController.userdata?.storeWpUserId ?? "",
                                               billingName: nameController?.text ?? "",
                                               billingLastName: lastNameController?.text ?? "",
                                                billingNIF: nifController?.text ?? "",

@@ -30,7 +30,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((res) {
       storeController = Provider.of<StoreController>(context, listen: false);
       studentParentTeacherController = Provider.of<StudentParentTeacherController>(context, listen: false);
-      storeController?.getCoupons(userId: studentParentTeacherController?.userdata?.parentWpUsrId ?? "");
+      storeController?.getCoupons(userId: studentParentTeacherController?.userdata?.storeWpUserId ?? "");
     });
   }
 
@@ -242,7 +242,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
             buttonTitle: 'Descargar informe (PDF)',
             onPressed: () async {
               await storeController?.descargarInformeAmpaPdf(
-                userId: studentParentTeacherController?.userdata?.parentWpUsrId ?? "",
+                userId: studentParentTeacherController?.userdata?.storeWpUserId ?? "",
                 couponCode: cupon.code ?? "",
               );
             },

@@ -196,6 +196,10 @@ class CartListWidget extends StatelessWidget {
                 item.prices?.currencyMinorUnit ?? 2,
               );
     final double effectiveSubtotal = effectiveUnitPrice * qty;
+    final double regularUnitPrice = _parseMinorPrice(
+      item.prices?.regularPrice,
+      item.prices?.currencyMinorUnit ?? 2,
+    );
 
     return isBundledItem
         ? Container(
@@ -435,8 +439,11 @@ class CartListWidget extends StatelessWidget {
                                 color: Colors.grey.shade700,
                               ),
                             ),
-                            Text(
-                              _formatPrice(effectiveUnitPrice),
+                            _precioConTachado(
+                              actual: effectiveUnitPrice,
+                              regular: regularUnitPrice,
+                              etiquetaEmpresa:
+                                  item.extensions?.precioEmpresa == true,
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -455,8 +462,9 @@ class CartListWidget extends StatelessWidget {
                                 color: Colors.grey.shade700,
                               ),
                             ),
-                            Text(
-                              _formatPrice(effectiveSubtotal),
+                            _precioConTachado(
+                              actual: effectiveSubtotal,
+                              regular: regularUnitPrice * qty,
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -658,6 +666,42 @@ class CartListWidget extends StatelessWidget {
     final intValue = int.tryParse(raw);
     if (intValue == null) return 0;
     return intValue / math.pow(10, minorUnit);
+  }
+
+  /// Precio con el original tachado cuando el actual es menor (oferta o precio empresa).
+  /// La etiqueta "(Empresa)" solo se muestra si [etiquetaEmpresa] es true.
+  Widget _precioConTachado({
+    required double actual,
+    required double regular,
+    required TextStyle style,
+    bool etiquetaEmpresa = false,
+  }) {
+    if (actual > 0 && regular > actual) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _formatPrice(regular),
+            style: style.copyWith(
+              decoration: TextDecoration.lineThrough,
+              color: Colors.grey,
+              fontWeight: FontWeight.normal,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(_formatPrice(actual), style: style),
+          if (etiquetaEmpresa) ...[
+            const SizedBox(width: 6),
+            Text(
+              '(Empresa)',
+              style: AppTextStyle.getOutfit500(
+                  textSize: 13, textColor: AppColors.primary),
+            ),
+          ],
+        ],
+      );
+    }
+    return Text(_formatPrice(actual), style: style);
   }
 
   String _formatPrice(double amount) {

@@ -37,7 +37,7 @@ class _OrderHistoryListScreenState extends State<OrderHistoryListScreen> {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       storeController = Provider.of<StoreController>(context, listen: false);
       studentParentTeacherController = Provider.of<StudentParentTeacherController>(context,listen: false);
-      storeController?.getListOfOrders(wpUserId: studentParentTeacherController?.userdata?.parentWpUsrId ?? "");
+      storeController?.getListOfOrders(wpUserId: studentParentTeacherController?.userdata?.storeWpUserId ?? "");
     });
   }
 

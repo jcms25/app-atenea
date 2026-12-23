@@ -156,32 +156,44 @@ class AutorizacionPlantillaModel {
 }
 
 class AutorizacionRegistroAlumnoModel {
+  final int respId;
   final int studentId;
   final String nombre;
   final String apellidos;
   final String respuesta;
   final String fechaRespuesta;
   final String firmaNombre;
+  final String hashVerificacion;
+  final String segundoFirmanteNombre;
+  final String contenidoFirmado;
 
   AutorizacionRegistroAlumnoModel({
+    required this.respId,
     required this.studentId,
     required this.nombre,
     required this.apellidos,
     required this.respuesta,
     required this.fechaRespuesta,
     required this.firmaNombre,
+    required this.hashVerificacion,
+    required this.segundoFirmanteNombre,
+    required this.contenidoFirmado,
   });
 
   String get nombreCompleto => '$apellidos, $nombre';
 
   factory AutorizacionRegistroAlumnoModel.fromJson(Map<String, dynamic> json) {
     return AutorizacionRegistroAlumnoModel(
-      studentId:      json['student_id'] ?? 0,
-      nombre:         json['nombre'] ?? '',
-      apellidos:      json['apellidos'] ?? '',
-      respuesta:      json['respuesta'] ?? '',
-      fechaRespuesta: json['fecha_respuesta'] ?? '',
-      firmaNombre:    json['firma_nombre'] ?? '',
+      respId:                json['resp_id'] ?? 0,
+      studentId:             json['student_id'] ?? 0,
+      nombre:                json['nombre'] ?? '',
+      apellidos:             json['apellidos'] ?? '',
+      respuesta:             json['respuesta'] ?? '',
+      fechaRespuesta:        json['fecha_respuesta'] ?? '',
+      firmaNombre:           json['firma_nombre'] ?? '',
+      hashVerificacion:      json['hash_verificacion'] ?? '',
+      segundoFirmanteNombre: json['segundo_firmante_nombre'] ?? '',
+      contenidoFirmado:      json['contenido_firmado'] ?? '',
     );
   }
 }
@@ -189,6 +201,7 @@ class AutorizacionRegistroAlumnoModel {
 class AutorizacionRegistroItemModel {
   final int autorizacionId;
   final String titulo;
+  final String academicYear;
   final String fechaCreacion;
   final String origen;
   final int resumenPendiente;
@@ -199,6 +212,7 @@ class AutorizacionRegistroItemModel {
   AutorizacionRegistroItemModel({
     required this.autorizacionId,
     required this.titulo,
+    required this.academicYear,
     required this.fechaCreacion,
     required this.origen,
     required this.resumenPendiente,
@@ -213,6 +227,7 @@ class AutorizacionRegistroItemModel {
     return AutorizacionRegistroItemModel(
       autorizacionId:      json['autorizacion_id'] ?? 0,
       titulo:              json['titulo'] ?? '',
+      academicYear:        json['academic_year'] ?? '',
       fechaCreacion:       json['fecha_creacion'] ?? '',
       origen:              json['origen'] ?? '',
       resumenPendiente:    resumen['pendiente'] ?? 0,

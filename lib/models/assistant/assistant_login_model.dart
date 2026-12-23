@@ -4,6 +4,8 @@
 
 import 'dart:convert';
 
+import 'package:colegia_atenea/models/login_model.dart';
+
 Assistant assistantFromJson(String str) => Assistant.fromJson(json.decode(str));
 
 String assistantToJson(Assistant data) => json.encode(data.toJson());
@@ -154,9 +156,11 @@ class AssistantData {
   String? postCode;
   String? nif;
   String? firstName;
+  String? tiendaToken;
 
   AssistantData({
     this.firstName,
+    this.tiendaToken,
     required this.id,
     required this.userLogin,
     required this.userPass,
@@ -201,7 +205,12 @@ class AssistantData {
     postCode : json["postcode"],
     nif: json["nif"],
     firstName: json["first_name"],
+    tiendaToken: json["tiendaToken"],
   );
+
+  /// Datos mínimos que necesita la Tienda (lee token, cookies e id de Userdata).
+  Userdata toStoreUserdata() =>
+      Userdata(wpUsrId: id, cookies: cookie, tiendaToken: tiendaToken);
 
   Map<String, dynamic> toJson() => {
     "ID": id,
@@ -225,5 +234,6 @@ class AssistantData {
     "postcode" : postCode,
     "nif" : nif,
     "first_name" : firstName,
+    "tiendaToken" : tiendaToken,
   };
 }

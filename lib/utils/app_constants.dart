@@ -265,6 +265,7 @@ class AppConstants {
       "icon": AppImages.event,
     },
     {"name": 'drawerOption10'.tr, "icon": AppImages.dinningIcon},
+    {"name": 'drawerOption11'.tr, "icon": AppImages.storeIcon},
     {"name": 'Utilidades', "icon": AppImages.dashboard},
   ];
 

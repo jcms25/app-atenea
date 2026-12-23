@@ -19,6 +19,7 @@ class ConfiguracionScreen extends StatefulWidget {
 class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
   final ApiClass _api = ApiClass();
   bool _biometricEnabled = AppSharedPreferences.getBiometricEnabled();
+  bool _tiendaVisible = AppSharedPreferences.getStoreSectionVisible();
   // null = la cuenta no tiene jornada (o no hubo respuesta): el interruptor no se muestra.
   bool? _avisosJornada;
   // Hasta que no responde el servidor no se pinta ningún ajuste, para que
@@ -75,6 +76,12 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
           status: false,
           message: 'No se pudo guardar el cambio. Inténtalo de nuevo.');
     }
+  }
+
+  Future<void> _onTiendaVisibleChanged(bool valor) async {
+    await AppSharedPreferences.saveStoreSectionVisible(visible: valor);
+    if (!mounted) return;
+    setState(() => _tiendaVisible = valor);
   }
 
   Future<void> _onBiometricChanged(bool value) async {
@@ -191,6 +198,31 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
                     textSize: 14, textColor: AppColors.secondary),
               ),
             ),
+          if (AppSharedPreferences.getUserLoggedInRole() == 'teacher' ||
+              AppSharedPreferences.getUserLoggedInRole() == 'assistant') ...[
+            const SizedBox(height: 10),
+            Text(
+              'Visualización de secciones',
+              style: AppTextStyle.getOutfit600(
+                  textSize: 16, textColor: AppColors.primary),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _tiendaVisible,
+              activeThumbColor: AppColors.primary,
+              onChanged: _onTiendaVisibleChanged,
+              title: Text(
+                'Tienda',
+                style: AppTextStyle.getOutfit500(
+                    textSize: 18, textColor: AppColors.secondary),
+              ),
+              subtitle: Text(
+                'Muestra la Tienda en el menú para comprar con precios de empresa.',
+                style: AppTextStyle.getOutfit400(
+                    textSize: 14, textColor: AppColors.secondary),
+              ),
+            ),
+          ],
         ],
       ),
     );

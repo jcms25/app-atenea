@@ -1,3 +1,4 @@
+import 'package:colegia_atenea/views/custom_widgets/precio_tienda_widget.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:colegia_atenea/utils/app_constants.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_loader.dart';
@@ -131,33 +132,58 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                               textColor: AppColors.secondary),
                                         ),
                                         const SizedBox(height: 10),
-                                        Text(
-                                          storeController.selectedVariations ==
-                                                  null
-                                              ? storeController
-                                                          .productItem
-                                                          ?.prices
-                                                          ?.priceRange ==
-                                                      null
-                                                  ? AppConstants.formatPrice(
-                                                      double.tryParse(storeController
-                                                                  .productItem
-                                                                  ?.prices
-                                                                  ?.regularPrice ??
-                                                              "0.0") ??
-                                                          0)
-                                                  : "${AppConstants.formatPrice(double.tryParse(storeController.productItem?.prices?.priceRange?.minAmount ?? "0.0") ?? 0)}-${AppConstants.formatPrice(double.tryParse(storeController.productItem?.prices?.priceRange?.maxAmount ?? "0.0") ?? 0)}"
-                                              : AppConstants.formatPrice(double
-                                                      .tryParse(storeController
-                                                              .variationProduct
-                                                              ?.prices
-                                                              ?.regularPrice ??
-                                                          "0.0") ??
-                                                  0),
-                                          style: AppTextStyle.getOutfit500(
-                                              textSize: 20,
-                                              textColor: AppColors.secondary),
-                                        ),
+                                        storeController.selectedVariations ==
+                                                    null &&
+                                                storeController.productItem
+                                                        ?.prices?.priceRange !=
+                                                    null
+                                            ? Text(
+                                                "${AppConstants.formatPrice(double.tryParse(storeController.productItem?.prices?.priceRange?.minAmount ?? "0.0") ?? 0)}-${AppConstants.formatPrice(double.tryParse(storeController.productItem?.prices?.priceRange?.maxAmount ?? "0.0") ?? 0)}",
+                                                style: AppTextStyle.getOutfit500(
+                                                    textSize: 20,
+                                                    textColor:
+                                                        AppColors.secondary),
+                                              )
+                                            : PrecioTiendaWidget(
+                                                regularPrice: storeController
+                                                            .selectedVariations ==
+                                                        null
+                                                    ? storeController
+                                                        .productItem
+                                                        ?.prices
+                                                        ?.regularPrice
+                                                    : storeController
+                                                        .variationProduct
+                                                        ?.prices
+                                                        ?.regularPrice,
+                                                price: storeController
+                                                            .selectedVariations ==
+                                                        null
+                                                    ? storeController
+                                                        .productItem
+                                                        ?.prices
+                                                        ?.price
+                                                    : storeController
+                                                        .variationProduct
+                                                        ?.prices
+                                                        ?.price,
+                                                esPrecioEmpresa: (storeController
+                                                                .selectedVariations ==
+                                                            null
+                                                        ? storeController
+                                                            .productItem
+                                                            ?.extensions
+                                                            ?.precioEmpresa
+                                                        : storeController
+                                                            .variationProduct
+                                                            ?.extensions
+                                                            ?.precioEmpresa) ==
+                                                    true,
+                                                style: AppTextStyle.getOutfit500(
+                                                    textSize: 20,
+                                                    textColor:
+                                                        AppColors.secondary),
+                                              ),
                                         if (storeController.productItem?.extensions?.wpspBundle?.isWpspBundle != true &&
                                             (storeController.selectedVariations != null
                                                     ? storeController.variationProduct?.isOnBackorder

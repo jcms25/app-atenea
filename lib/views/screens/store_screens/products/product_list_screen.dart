@@ -1,3 +1,4 @@
+import 'package:colegia_atenea/views/custom_widgets/precio_tienda_widget.dart';
 import 'package:colegia_atenea/controllers/student_parent_teacher_controller.dart';
 import 'package:colegia_atenea/utils/app_constants.dart';
 import 'package:colegia_atenea/utils/app_textstyle.dart';
@@ -280,23 +281,25 @@ class ProductCard extends StatelessWidget {
                   const SizedBox(height: 5),
 
                   // ✅ Product Price
-                  Text(
-                    product.variations?.isNotEmpty ?? false
-                        ? product.prices?.priceRange != null
-                            ? "${AppConstants.formatPrice(double.tryParse(product.prices?.priceRange?.minAmount ?? "0.0") ?? 0.0)} - ${AppConstants.formatPrice(double.tryParse(product.prices?.priceRange?.maxAmount ?? "0.0") ?? 0.0)}"
-                            : AppConstants.formatPrice(
-                                double.tryParse(
-                                        product.prices?.regularPrice ?? "0") ??
-                                    0,
-                              )
-                        : AppConstants.formatPrice(double.parse(
-                            "${product.prices?.regularPrice ?? 0.0}")),
-
-                    style: AppTextStyle.getOutfit400(
-                      textSize: 16,
-                      textColor: AppColors.primary,
-                    ),
-                  ),
+                  product.variations?.isNotEmpty == true &&
+                          product.prices?.priceRange != null
+                      ? Text(
+                          "${AppConstants.formatPrice(double.tryParse(product.prices?.priceRange?.minAmount ?? "0.0") ?? 0.0)} - ${AppConstants.formatPrice(double.tryParse(product.prices?.priceRange?.maxAmount ?? "0.0") ?? 0.0)}",
+                          style: AppTextStyle.getOutfit400(
+                            textSize: 16,
+                            textColor: AppColors.primary,
+                          ),
+                        )
+                      : PrecioTiendaWidget(
+                          regularPrice: product.prices?.regularPrice,
+                          price: product.prices?.price,
+                          esPrecioEmpresa:
+                              product.extensions?.precioEmpresa == true,
+                          style: AppTextStyle.getOutfit400(
+                            textSize: 16,
+                            textColor: AppColors.primary,
+                          ),
+                        ),
 
                   if (product.isOnBackorder == true &&
                       product.extensions?.wpspBundle?.isWpspBundle != true)

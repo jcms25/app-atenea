@@ -21,6 +21,12 @@ import '../screens/edit_profile_screen.dart';
 import '../screens/jornada_screen.dart';
 import '../screens/jornada_historial_screen.dart';
 import '../screens/dinning_section_screen/menu_screen.dart';
+import '../screens/store_screens/cart_page_screen.dart';
+import '../screens/store_screens/coupons_screen.dart';
+import '../screens/store_screens/my_data_screen.dart';
+import '../screens/store_screens/order_history_list_screen.dart';
+import '../screens/store_screens/products/product_list_screen.dart';
+import '../screens/store_screens/products/sub_category_list_screen.dart';
 import 'comedor_guarderia_screen.dart';
 
 class AssistantDrawerWidget extends StatelessWidget {
@@ -123,6 +129,9 @@ class AssistantDrawerWidget extends StatelessWidget {
               },
             );
           }),
+          // La Tienda solo se muestra si la asistenta la activa en Configuración
+          if (AppSharedPreferences.getStoreSectionVisible())
+            const AssistantStoreMenuWidget(),
           ListTile(
             visualDensity: const VisualDensity(vertical: -1),
             leading: const Icon(Icons.settings_outlined,
@@ -337,6 +346,84 @@ class AssistantDrawerItemWidget extends StatelessWidget {
       title: Text(optionName,
           style: AppTextStyle.getOutfit500(
               textSize: 18, textColor: AppColors.secondary)),
+    );
+  }
+}
+
+/// Menú Tienda de la asistenta (mismas opciones que el de padres y profesores).
+class AssistantStoreMenuWidget extends StatelessWidget {
+  const AssistantStoreMenuWidget({super.key});
+
+  Widget _opcion(String titulo, VoidCallback onTap) {
+    return ListTile(
+      visualDensity: const VisualDensity(vertical: -1),
+      leading: const SizedBox.shrink(),
+      title: Text(titulo,
+          style: AppTextStyle.getOutfit500(
+              textSize: 18, textColor: AppColors.secondary)),
+      onTap: () {
+        Get.back();
+        onTap();
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ExpansionTile(
+      visualDensity: const VisualDensity(vertical: -1),
+      leading: SvgPicture.asset(
+        AppImages.storeIcon,
+        width: 25,
+        height: 25,
+        colorFilter:
+            const ColorFilter.mode(AppColors.secondary, BlendMode.srcIn),
+      ),
+      collapsedIconColor: AppColors.secondary,
+      iconColor: AppColors.secondary,
+      title: Text('drawerOption11'.tr,
+          style: AppTextStyle.getOutfit500(
+              textSize: 18, textColor: AppColors.secondary)),
+      children: [
+        _opcion('subMenuDrawer14'.tr, () => Get.to(() => MyDataScreen())),
+        _opcion('subMenuDrawer15'.tr,
+            () => Get.to(() => OrderHistoryListScreen())),
+        ExpansionTile(
+          visualDensity: const VisualDensity(vertical: -1),
+          tilePadding: const EdgeInsets.only(left: 72, right: 16),
+          collapsedIconColor: AppColors.secondary,
+          iconColor: AppColors.secondary,
+          title: Text('subMenuDrawer16'.tr,
+              style: AppTextStyle.getOutfit500(
+                  textSize: 18, textColor: AppColors.secondary)),
+          children: [
+            _opcion('subMenuDrawer19'.tr,
+                () => Get.to(() => SubCategoryListScreen(categoryName: 'Libros'))),
+            _opcion(
+                'subMenuDrawer20'.tr,
+                () => Get.to(
+                    () => SubCategoryListScreen(categoryName: 'Uniformes'))),
+            _opcion(
+                'subMenuDrawer21'.tr,
+                () => Get.to(
+                    () => SubCategoryListScreen(categoryName: 'Material'))),
+            _opcion(
+                'subMenuDrawer22'.tr,
+                () => Get.to(() => ProductListScreen(
+                    categoryId: '713', categoryName: 'Cuadernos'))),
+            _opcion(
+                'subMenuDrawer23'.tr,
+                () => Get.to(() => ProductListScreen(
+                    categoryId: '723', categoryName: 'Agenda'))),
+            _opcion(
+                'subMenuDrawer31'.tr,
+                () => Get.to(() => ProductListScreen(
+                    categoryId: '1308', categoryName: 'Reservas'))),
+          ],
+        ),
+        _opcion('subMenuDrawer17'.tr, () => Get.to(() => CartPageScreen())),
+        _opcion('subMenuDrawer18'.tr, () => Get.to(() => CouponsScreen())),
+      ],
     );
   }
 }

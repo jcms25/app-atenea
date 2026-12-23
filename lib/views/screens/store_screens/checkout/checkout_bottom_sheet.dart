@@ -58,11 +58,11 @@ class _CheckOutBottomSheetState extends State<CheckOutBottomSheet> {
     setState(() => cargandoHijosReserva = true);
     try {
       final token = AppSharedPreferences.getBasicAthToken() ?? '';
-      final userdata = AppSharedPreferences.getUserData();
+      final userdata = studentParentTeacherController?.userdata;
       final response = await ApiClass().getReservasMisHijos(
         token: token,
         cookie: userdata?.cookies ?? '',
-        parentWpUsrId: userdata?.parentWpUsrId ?? '',
+        parentWpUsrId: userdata?.storeWpUserId ?? '',
       );
       if (response['status'] == true) {
         final hijos = (response['hijos'] as List<dynamic>)
@@ -328,7 +328,7 @@ class _CheckOutBottomSheetState extends State<CheckOutBottomSheet> {
                                             wpUserId:
                                                 studentParentTeacherController
                                                         .userdata
-                                                        ?.parentWpUsrId ??
+                                                        ?.storeWpUserId ??
                                                     "",
                                             additionalOrderComment:
                                                 additionalComments?.text,
@@ -356,7 +356,7 @@ class _CheckOutBottomSheetState extends State<CheckOutBottomSheet> {
                                               wpUserId:
                                                   studentParentTeacherController
                                                           .userdata
-                                                          ?.parentWpUsrId ??
+                                                          ?.storeWpUserId ??
                                                       "",
                                               studentParentTeacherController:
                                                   studentParentTeacherController,
@@ -377,7 +377,7 @@ class _CheckOutBottomSheetState extends State<CheckOutBottomSheet> {
                                                       "$orderAmount"),
                                               wpUserId:
                                                   studentParentTeacherController
-                                                      .userdata?.parentWpUsrId);
+                                                      .userdata?.storeWpUserId);
                                         } else if (storeController
                                                 .selectedPaymentMethod ==
                                             "bizumredsys") {
@@ -391,7 +391,7 @@ class _CheckOutBottomSheetState extends State<CheckOutBottomSheet> {
                                                       "$orderAmount"),
                                               wpUserId:
                                                   studentParentTeacherController
-                                                      .userdata?.parentWpUsrId);
+                                                      .userdata?.storeWpUserId);
                                         } else if (storeController
                                                 .selectedPaymentMethod ==
                                             "bacs") {

@@ -426,6 +426,13 @@ class CustomDrawerWidget extends StatelessWidget {
             }
           }
         }
+        // La pestaña Tienda del profesor solo se muestra si la activa en Configuración
+        if (drawerMenuOption.name == 'drawerOption11'.tr) {
+          if (!AppSharedPreferences.getStoreSectionVisible()) {
+            continue;
+          }
+          drawerMenuOption.subMenu ??= _buildStoreSubMenu(roleType);
+        }
         // La pestaña Mi jornada solo se muestra si el profesor tiene asignaciones vigentes
         if (drawerMenuOption.name == 'Mi jornada' &&
             !(appController?.tieneJornada ?? false)) {
@@ -486,23 +493,7 @@ class CustomDrawerWidget extends StatelessWidget {
               teacherDrawerMenuName: 'drawerOption10'.tr);
         }
         if (drawerMenuOption.name == 'drawerOption11'.tr) {
-          if (drawerMenuOption.subMenu == null) {
-            List<DrawerMenuOption> tempSubMenu = [];
-            for (var e in AppConstants.subMenuListStore) {
-              DrawerMenuOption drawerMenuOption = DrawerMenuOption.fromJson(e);
-              if (drawerMenuOption.name == "subMenuDrawer16".tr) {
-                drawerMenuOption.subMenu = buildSubMenu(
-                    classId: "",
-                    studentId: "",
-                    className: "",
-                    studentName: "",
-                    roleType: roleType,
-                    teacherDrawerMenuName: 'subMenuDrawer16'.tr);
-              }
-              tempSubMenu.add(drawerMenuOption);
-            }
-            drawerMenuOption.subMenu = tempSubMenu;
-          }
+          drawerMenuOption.subMenu ??= _buildStoreSubMenu(roleType);
         }
         // Submenú de Becas: se construye desde subMenuListBecas
         if (drawerMenuOption.name == 'drawerOption12'.tr) {
@@ -559,6 +550,25 @@ class CustomDrawerWidget extends StatelessWidget {
     return drawerMenuOptionList;
   }
 
+  /// Submenú de la Tienda (Mis Datos, Mis Compras, Tienda Online, Carrito, Cupones).
+  List<DrawerMenuOption> _buildStoreSubMenu(RoleType? roleType) {
+    List<DrawerMenuOption> tempSubMenu = [];
+    for (var e in AppConstants.subMenuListStore) {
+      DrawerMenuOption option = DrawerMenuOption.fromJson(e);
+      if (option.name == "subMenuDrawer16".tr) {
+        option.subMenu = buildSubMenu(
+            classId: "",
+            studentId: "",
+            className: "",
+            studentName: "",
+            roleType: roleType,
+            teacherDrawerMenuName: 'subMenuDrawer16'.tr);
+      }
+      tempSubMenu.add(option);
+    }
+    return tempSubMenu;
+  }
+
   List<DrawerMenuOption> buildSubMenu(
       {required String classId,
       required String studentId,
@@ -611,6 +621,10 @@ class CustomDrawerWidget extends StatelessWidget {
         for (var e in AppConstants.utilitiesSubMenuListTeacher) {
           DrawerMenuOption drawerMenuOption = DrawerMenuOption.fromJson(e);
           subMenu.add(drawerMenuOption);
+        }
+      } else if (teacherDrawerMenuName == 'subMenuDrawer16'.tr) {
+        for (var e in AppConstants.subMenuListProducts) {
+          subMenu.add(DrawerMenuOption.fromJson(e));
         }
       }
     } else {

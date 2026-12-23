@@ -234,6 +234,8 @@ class SplashLoginController extends ChangeNotifier {
               assistant: assistant,
               basicAuthToken: assistant.basicAuthToken);
           assistantController.setAssistant(assistant: assistant.userdata?.data);
+          studentParentTeacherController.setLoginModel(
+              userdata: assistant.userdata?.data.toStoreUserdata());
           await _fetchAndSaveAvailableRoles(userName: userName, userPassword: userPassword);
           Get.offNamedUntil(AppRoutes.assistantMainScreen, (route) => false);
           setIsLoading(isLoading: false);
@@ -318,6 +320,8 @@ class SplashLoginController extends ChangeNotifier {
       } else {
         AssistantData? assistant = AppSharedPreferences.getAssistantLoggedInData();
         assitantController?.setAssistant(assistant: assistant);
+        studentParentTeacherController?.setLoginModel(
+            userdata: assistant?.toStoreUserdata());
         updateDeviceToken();
         Get.offNamedUntil(AppRoutes.assistantMainScreen, (routes) => false);
       }
@@ -471,6 +475,8 @@ class SplashLoginController extends ChangeNotifier {
             basicAuthToken: assistant.basicAuthToken,
           );
           assistantController.setAssistant(assistant: assistant.userdata?.data);
+          studentParentTeacherController.setLoginModel(
+              userdata: assistant.userdata?.data.toStoreUserdata());
           setIsLoading(isLoading: false);
           Get.offNamedUntil(AppRoutes.assistantMainScreen, (route) => false);
         }

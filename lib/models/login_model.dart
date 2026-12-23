@@ -100,6 +100,13 @@ class Userdata {
   List<String>? userRoles;
   String? nif;
 
+  /// Id de WordPress con el que se identifica al usuario en la Tienda:
+  /// el del padre si es padre y, si no (profesor), el suyo propio.
+  String? get storeWpUserId =>
+      (parentWpUsrId != null && parentWpUsrId!.isNotEmpty)
+          ? parentWpUsrId
+          : wpUsrId;
+
   Userdata(
       {this.sid,
         this.wpUsrId,

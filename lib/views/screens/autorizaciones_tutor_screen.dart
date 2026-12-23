@@ -4,6 +4,7 @@ import 'package:colegia_atenea/services/app_shared_preferences.dart';
 import 'package:colegia_atenea/utils/app_colors.dart';
 import 'package:colegia_atenea/utils/app_textstyle.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_loader.dart';
+import 'package:colegia_atenea/views/screens/autorizacion_historial_detail_screen.dart';
 import 'package:colegia_atenea/views/screens/autorizacion_tutor_enviar_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -401,7 +402,7 @@ class _AutorizacionesTutorScreenState extends State<AutorizacionesTutorScreen>
             ],
           ),
         ),
-        children: item.alumnos.map((alumno) => _buildAlumnoRow(alumno)).toList(),
+        children: item.alumnos.map((alumno) => _buildAlumnoRow(item, alumno)).toList(),
       ),
     );
   }
@@ -420,7 +421,8 @@ class _AutorizacionesTutorScreenState extends State<AutorizacionesTutorScreen>
     );
   }
 
-  Widget _buildAlumnoRow(AutorizacionRegistroAlumnoModel alumno) {
+  Widget _buildAlumnoRow(
+      AutorizacionRegistroItemModel item, AutorizacionRegistroAlumnoModel alumno) {
     final Color color;
     final IconData icon;
     switch (alumno.respuesta) {
@@ -437,27 +439,61 @@ class _AutorizacionesTutorScreenState extends State<AutorizacionesTutorScreen>
         icon = Icons.hourglass_empty;
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              alumno.nombreCompleto,
-              style: AppTextStyle.getOutfit400(
-                  textSize: 13, textColor: AppColors.secondary),
+    final bool firmado = alumno.respuesta != 'pendiente';
+
+    return InkWell(
+      onTap: firmado ? () => _abrirDocumentoFirmado(item, alumno) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                alumno.nombreCompleto,
+                style: AppTextStyle.getOutfit400(
+                    textSize: 13, textColor: AppColors.secondary),
+              ),
             ),
+            if (alumno.firmaNombre.isNotEmpty)
+              Text(
+                alumno.firmaNombre,
+                style: AppTextStyle.getOutfit400(
+                    textSize: 11,
+                    textColor: AppColors.secondary.withValues(alpha: 0.5)),
+              ),
+            if (firmado)
+              Icon(Icons.chevron_right,
+                  size: 18,
+                  color: AppColors.secondary.withValues(alpha: 0.4)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _abrirDocumentoFirmado(
+      AutorizacionRegistroItemModel item, AutorizacionRegistroAlumnoModel alumno) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AutorizacionHistorialDetailScreen(
+          autorizacion: AutorizacionHistorialModel(
+            respId: alumno.respId,
+            autorizacionId: item.autorizacionId,
+            studentId: alumno.studentId,
+            alumnoNombre: '${alumno.nombre} ${alumno.apellidos}',
+            titulo: item.titulo,
+            academicYear: item.academicYear,
+            respuesta: alumno.respuesta,
+            fechaRespuesta: alumno.fechaRespuesta,
+            hashVerificacion: alumno.hashVerificacion,
+            firmaNombre: alumno.firmaNombre,
+            segundoFirmanteNombre: alumno.segundoFirmanteNombre,
+            contenidoFirmado: alumno.contenidoFirmado,
           ),
-          if (alumno.firmaNombre.isNotEmpty)
-            Text(
-              alumno.firmaNombre,
-              style: AppTextStyle.getOutfit400(
-                  textSize: 11,
-                  textColor: AppColors.secondary.withValues(alpha: 0.5)),
-            ),
-        ],
+        ),
       ),
     );
   }

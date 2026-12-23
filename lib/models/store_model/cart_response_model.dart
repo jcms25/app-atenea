@@ -448,13 +448,15 @@ class RawPrices {
 class Extensions {
   bool? isClosed;
   bool? esReserva;
+  bool? precioEmpresa;
   WpspCartBundle? wpspBundle;
 
-  Extensions({this.isClosed, this.esReserva, this.wpspBundle});
+  Extensions({this.isClosed, this.esReserva, this.precioEmpresa, this.wpspBundle});
 
   Extensions.fromJson(Map<String, dynamic> json) {
     isClosed = json['wpsp_closed']?['is_closed'] ?? false;
     esReserva = json['wpsp_reserva']?['es_reserva'] ?? false;
+    precioEmpresa = json['atenea']?['precio_empresa'] == true;
     wpspBundle = json['wpsp_bundle'] != null
         ? WpspCartBundle.fromJson(json['wpsp_bundle'])
         : null;

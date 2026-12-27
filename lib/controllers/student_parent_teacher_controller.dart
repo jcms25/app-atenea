@@ -223,6 +223,40 @@ class StudentParentTeacherController extends ChangeNotifier {
     }
   }
 
+  // ============================================================
+  // TIENDA - Categorías ocultas en woo-close (menú lateral)
+  // ============================================================
+  List<int> hiddenStoreCategoryIds = [];
+
+  void setHiddenStoreCategoryIds({required List<int> ids}) {
+    hiddenStoreCategoryIds = ids;
+    notifyListeners();
+  }
+
+  // Llama al endpoint /tienda/categorias-ocultas y guarda los ids
+  Future<void> fetchHiddenStoreCategories() async {
+    try {
+      String token = AppSharedPreferences.getBasicAthToken() ?? "";
+      final response = await Api.httpRequest(
+        requestType: RequestType.get,
+        endPoint: Api.tiendaHiddenCategoriesEndPoint,
+        header: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': "Basic $token",
+          'Cookie': userdata?.cookies ?? "",
+        },
+      );
+      if (response['status'] == true) {
+        List<int> ids = (response['hidden'] as List? ?? [])
+            .map((e) => int.tryParse('$e') ?? 0)
+            .toList();
+        setHiddenStoreCategoryIds(ids: ids);
+      }
+    } catch (_) {
+      // Si falla, no se oculta nada (el menú queda como estaba)
+    }
+  }
+
   // Resultados de la Evaluacion Inicial del alumno seleccionado
   List<EvaluationIniItem> evaluationIniItems = [];
 
@@ -902,6 +936,8 @@ class StudentParentTeacherController extends ChangeNotifier {
 
           // Módulo Actitudinal: cargar estado del switch global en paralelo
           fetchClassroomEventsEnabled();
+          // Tienda: cargar las categorías ocultas en woo-close (menú lateral)
+          fetchHiddenStoreCategories();
           // Evaluación Inicial: cargar estado del switch (solo padres y alumnos)
           if (currentLoggedInUserRole == RoleType.parent ||
               currentLoggedInUserRole == RoleType.student) {
@@ -1072,6 +1108,9 @@ class StudentParentTeacherController extends ChangeNotifier {
   List<ChatItem> chatList = [];
   List<ChatItem> tempChatList = [];
 
+  // Motivo por el que no se pudo cargar la lista de chats; null si se cargó.
+  String? chatListError;
+
   void getChatList({required bool showLoader}) async {
     try {
       setIsLoading(isLoading: showLoader);
@@ -1091,8 +1130,13 @@ class StudentParentTeacherController extends ChangeNotifier {
           ChatListModel chatListModel = ChatListModel.fromJson(response);
           chatList = chatListModel.data?.chatList ?? [];
           tempChatList = chatList;
-          notifyListeners();
+          chatListError = null;
+        } else {
+          chatListError = response['unauthorized'] == true
+              ? "Tu sesión ha caducado. Cierra sesión y vuelve a entrar para ver tus conversaciones."
+              : "No se han podido cargar las conversaciones. Inténtalo de nuevo.";
         }
+        notifyListeners();
         setIsLoading(isLoading: false);
       });
     } catch (exception) {
@@ -1122,9 +1166,11 @@ class StudentParentTeacherController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Carga los últimos [limit] mensajes del chat.
   void getChatDetail({
     required String chatType,
     required String chatId,
+    required int limit,
     bool showLoader = true,
   }) async {
     try {
@@ -1137,7 +1183,7 @@ class StudentParentTeacherController extends ChangeNotifier {
       await Api.httpRequest(
           requestType: RequestType.get,
           endPoint:
-              "${Api.chatDetail}?uid=$uid&chat_type=$chatType&chat_id=$encodedChatId",
+              "${Api.chatDetail}?uid=$uid&chat_type=$chatType&chat_id=$encodedChatId&limit=$limit",
           header: {
             'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
             'Authorization': "Basic $token",
@@ -1152,6 +1198,42 @@ class StudentParentTeacherController extends ChangeNotifier {
       });
     } catch (exception) {
       setIsLoading(isLoading: false);
+    }
+  }
+
+  // Vacía un chat o lo elimina de la lista, solo para el usuario.
+  // [lastMid] es el último mensaje que tenía a la vista: lo que llegue
+  // después no se oculta. Devuelve true si se ha hecho.
+  Future<bool> clearChat({
+    required String chatType,
+    required String chatId,
+    required int lastMid,
+    required bool remove,
+  }) async {
+    try {
+      String token = AppSharedPreferences.getBasicAthToken() ?? "";
+      String uid = currentLoggedInUserRole == RoleType.parent
+          ? userdata?.parentWpUsrId ?? ""
+          : userdata?.wpUsrId ?? "";
+      final response = await Api.httpRequest(
+        requestType: RequestType.post,
+        endPoint: Api.clearChat,
+        header: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Authorization': "Basic $token",
+          'Cookie': userdata?.cookies ?? ""
+        },
+        body: {
+          'uid': uid,
+          'chat_type': chatType,
+          'chat_id': chatId,
+          'last_mid': "$lastMid",
+          'remove': remove ? "1" : "0",
+        },
+      );
+      return response['status'] == true;
+    } catch (exception) {
+      return false;
     }
   }
 
@@ -1440,6 +1522,7 @@ class StudentParentTeacherController extends ChangeNotifier {
       String? toAllStudent,
       String? replyId,
       String? groupName,
+      String link = "",
       bool silent = false}) async {
 
     try {
@@ -1464,6 +1547,7 @@ class StudentParentTeacherController extends ChangeNotifier {
       request.fields['sender_id'] = currentLoggedInUserRole == RoleType.parent
           ? userdata?.parentWpUsrId ?? ""
           : userdata?.wpUsrId ?? "";
+      request.fields['perfil'] = currentLoggedInUserRole?.name ?? "";
 
       if (classId != null) {
           request.fields['classid'] = classId;
@@ -1477,6 +1561,9 @@ class StudentParentTeacherController extends ChangeNotifier {
 
     request.fields['subject'] = messageSubject;
     request.fields['msg'] = description;
+    if (link.isNotEmpty) {
+      request.fields['link'] = link;
+    }
     if (replyId != null && replyId.isNotEmpty) {
       request.fields['reply_id'] = replyId;
     }
@@ -2206,7 +2293,8 @@ class StudentParentTeacherController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void getListOfClassesAssignToTeacher(
+  // Clases del profesor o, si es una asistenta, las de la guardería
+  Future<void> getListOfClassesAssignToTeacher(
       {required bool showLoader, int? fromWhere, String? classId}) async {
     //8 means exam list screen
     //9 edit exam screen
@@ -2216,7 +2304,9 @@ class StudentParentTeacherController extends ChangeNotifier {
       String token = AppSharedPreferences.getBasicAthToken() ?? "";
       await Api.httpRequest(
           requestType: RequestType.get,
-          endPoint: Api.teacherClassList,
+          endPoint: currentLoggedInUserRole == RoleType.assistant
+              ? Api.assistantClassList
+              : Api.teacherClassList,
           header: {
             'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
             'Authorization': "Basic $token",

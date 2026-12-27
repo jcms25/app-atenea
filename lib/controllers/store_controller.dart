@@ -338,7 +338,7 @@ class StoreController extends ChangeNotifier {
               "per_page": 100
             })
           : jsonEncode({
-              "include": "829,855,856,857,858,859,860,861,862,863,864",
+              "include": "829,723,713,855,856,857,858,859,860,861,862,863,864",
               "order": "asc",
               "orderby": "slug",
               "per_page": 100
@@ -360,6 +360,12 @@ class StoreController extends ChangeNotifier {
           List<SubCategoryItemModel> listOfSubCategoryItemModel =
               List<SubCategoryItemModel>.from(
                   data.map((e) => SubCategoryItemModel.fromJson(e)).toList());
+          if (categoryName != "Libros" && categoryName != "Uniformes") {
+            //Material: general, Agenda y Cuadernos primero, después los cursos (mismo orden que la web)
+            const ordenMaterial = [829, 723, 713, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864];
+            listOfSubCategoryItemModel.sort((a, b) =>
+                ordenMaterial.indexOf(a.id ?? 0).compareTo(ordenMaterial.indexOf(b.id ?? 0)));
+          }
           setListOfSubCategory(listOfSubCategory: listOfSubCategoryItemModel);
         }
       } else {
@@ -1078,7 +1084,7 @@ class StoreController extends ChangeNotifier {
       var response = Request('GET', getCouponURL)
         ..headers.addAll({
           'Content-Type': 'application/json',
-          // 'Authorization': 'Bearer $tiendaToken'
+          ...AppSharedPreferences.getSessionHeaders(),
         });
       var streamedResponse = await response.send();
       var responseData = await Response.fromStream(streamedResponse);
@@ -1115,7 +1121,10 @@ class StoreController extends ChangeNotifier {
       setIsBottomSheetLoader(isBottomSheetLoader: true);
       var url = Uri.parse("${Api.localBaseURL}/coupon-ampa-pdf?user_id=$userId&coupon_code=$couponCode");
       var request = Request('GET', url)
-        ..headers.addAll({'Content-Type': 'application/json'});
+        ..headers.addAll({
+          'Content-Type': 'application/json',
+          ...AppSharedPreferences.getSessionHeaders(),
+        });
       var streamedResponse = await request.send();
       var responseData = await Response.fromStream(streamedResponse);
       if (responseData.statusCode == 200 || responseData.statusCode == 201) {
@@ -1346,6 +1355,7 @@ class StoreController extends ChangeNotifier {
 
       var url = Uri.parse('${Api.localBaseURL}/subir-justificante');
       var request = MultipartRequest('POST', url);
+      request.headers.addAll(AppSharedPreferences.getSessionHeaders());
       request.fields['order_id'] = orderId;
       request.fields['wp_user_id'] = wpUserId;
       request.files.add(

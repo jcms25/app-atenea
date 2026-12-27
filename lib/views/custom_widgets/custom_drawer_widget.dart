@@ -15,7 +15,6 @@ import 'package:colegia_atenea/views/screens/child_communication_list_screen.dar
 import 'package:colegia_atenea/views/screens/class_menu_screens/evaluation_ini_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/evaluation_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/exam_list_screen.dart';
-import 'package:colegia_atenea/views/screens/class_menu_screens/send_message_to_assistant_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/student_list_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/subject_list_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/teacher_list_screen.dart';
@@ -569,6 +568,22 @@ class CustomDrawerWidget extends StatelessWidget {
     return tempSubMenu;
   }
 
+  // Entradas del menú de la Tienda -> id de su categoría en WooCommerce.
+  Map<String, int> get _storeMenuCategoryIds => {
+        'subMenuDrawer19'.tr: 463, // Libros
+        'subMenuDrawer20'.tr: 724, // Uniformes
+        'subMenuDrawer21'.tr: 829, // Material
+        'subMenuDrawer31'.tr: 1308, // Reservas
+      };
+
+  // true si la categoría de esa entrada está oculta en woo-close
+  bool _isStoreCategoryHidden(String? name) {
+    final categoryId = _storeMenuCategoryIds[name];
+    return categoryId != null &&
+        studentParentTeacherController.hiddenStoreCategoryIds
+            .contains(categoryId);
+  }
+
   List<DrawerMenuOption> buildSubMenu(
       {required String classId,
       required String studentId,
@@ -583,12 +598,6 @@ class CustomDrawerWidget extends StatelessWidget {
         "name": "menu1".tr,
       });
       subMenu.add(drawerMenuOption);
-
-      DrawerMenuOption drawerMenuOption1 = DrawerMenuOption.fromJson({
-        "name": "menu2".tr,
-      });
-      drawerMenuOption1.wpUserId = studentId;
-      subMenu.add(drawerMenuOption1);
     } else if (roleType != null && roleType == RoleType.teacher) {
       if (teacherDrawerMenuName == 'drawerOption8'.tr) {
         for (var e in AppConstants.classSubMenuListTeacher) {
@@ -624,6 +633,7 @@ class CustomDrawerWidget extends StatelessWidget {
         }
       } else if (teacherDrawerMenuName == 'subMenuDrawer16'.tr) {
         for (var e in AppConstants.subMenuListProducts) {
+          if (_isStoreCategoryHidden(e['name'])) continue;
           subMenu.add(DrawerMenuOption.fromJson(e));
         }
       }
@@ -655,6 +665,7 @@ class CustomDrawerWidget extends StatelessWidget {
       } else if (roleType == RoleType.parent &&
           teacherDrawerMenuName == "subMenuDrawer16".tr) {
         for (var e in AppConstants.subMenuListProducts) {
+          if (_isStoreCategoryHidden(e['name'])) continue;
           DrawerMenuOption drawerMenuOption = DrawerMenuOption.fromJson(e);
           drawerMenuOption.classId = classId;
           drawerMenuOption.wpUserId = studentId;
@@ -1007,18 +1018,6 @@ class CustomDrawerWidget extends StatelessWidget {
         // String url = 'https://colegioatenea.es/tienda-de-material-app/';
         // Get.to(() => WebViewScreen(loadURL: url, label: 'Material',));
         break;
-      case "Cuadernos":
-        // String url = 'https://colegioatenea.es/product-category/cuadernos/';
-        // Get.to(() => WebViewScreen(loadURL: url, label: 'Cuadernos',));
-        Get.to(() =>
-            ProductListScreen(categoryId: '713', categoryName: 'Cuadernos'));
-        break;
-      case "Agenda":
-        // String url = 'https://colegioatenea.es/product-category/agenda/';
-        // Get.to(() => WebViewScreen(loadURL: url, label: 'Agenda',));
-        Get.to(
-            () => ProductListScreen(categoryId: '723', categoryName: 'Agenda'));
-        break;
       case "Reservas":
         Get.to(() =>
             ProductListScreen(categoryId: '1308', categoryName: 'Reservas'));
@@ -1042,10 +1041,6 @@ class CustomDrawerWidget extends StatelessWidget {
         Get.to(() => const ReportListScreen(showInParent: "1"));
         break;
 
-      case "Enviar mensaje a la Asistente":
-        Get.to(() =>
-            SendMessageToAssistant(studentId: drawerMenuOption.wpUserId ?? ""));
-        break;
       //sub menu de Becas
       case "Proceso de Solicitud":
         studentParentTeacherController.openUrl(

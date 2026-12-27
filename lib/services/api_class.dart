@@ -808,30 +808,6 @@ class ApiClass{
     }
   }
 
-  Future<dynamic> getStudentListForCommonMessage(
-      String token, String classId, String cookie) async {
-    try {
-      Response res = await get(
-          Uri.parse("${liveBaseUrl}studentList?class_id=$classId"),
-          headers: <String, String>{
-            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            'Authorization': "Basic $token",
-            'Cookie': cookie
-          });
-      if (res.statusCode == 200) {
-        var data = json.decode(res.body);
-        return data;
-      } else if (res.statusCode == 401) {
-        sessionExpired();
-        return {'status': false, 'Message': 'Session Expired.'};
-      } else {
-        return {'status': false, "Message": "Something Went Wrong"};
-      }
-    } catch (_) {
-      return {"status": false, "Message": "please try again"};
-    }
-  }
-
   //get sub slot list
   Future<dynamic> getSubSlotList(
       String token, String classId, int day, String cookie) async {
@@ -935,83 +911,6 @@ class ApiClass{
     }
   }
 
-  //sent Common Message.
-  //all parent or to selected parent without attachment.
-  Future<dynamic> sendCommonMessageWithOutAttachment(
-      Map<String, dynamic> body, String token, String cookie) async {
-    try {
-      final Response response =
-          await post(Uri.parse("${liveBaseUrl}sendCommonMessage"),
-              headers: <String, String>{
-                'Content-Type':
-                    'application/x-www-form-urlencoded; charset=UTF-8',
-                'Authorization': "Basic $token",
-                'Cookie': cookie
-              },
-              body: body);
-      if (response.statusCode == 200) {
-        var res = json.decode(response.body);
-        return res;
-      } else if (response.statusCode == 401) {
-        sessionExpired();
-        return {'status': false, 'Message': 'Session Expired.'};
-      } else {
-        return {"status": false, "Message": "please try again"};
-      }
-    } catch (exception) {
-      return {"status": false, "Message": "please try again"};
-    }
-  }
-
-  //all parent or to selected parent with attachment.
-  Future<dynamic> sendCommonMessageWithAttachment(
-      {required String token,
-      required String cookie,
-      required String senderId,
-      required String subject,
-      required String message,
-      required String attachment,
-      int? toAllOrParent,
-      List<String>? receiverId,
-      String? classId}) async {
-    try {
-      final MultipartRequest request = MultipartRequest(
-          'POST', Uri.parse("${liveBaseUrl}sendCommonMessage"));
-      request.headers
-          .addAll({"Authorization": "Basic $token", 'Cookie': cookie});
-
-      request.files.add(await MultipartFile.fromPath('attachment', attachment));
-      request.fields['sender_id'] = senderId;
-      //to parent of all student
-      if (toAllOrParent == 0) {
-        request.fields['classid'] = classId!;
-      }
-      //to parent of selected student.
-      else {
-        for (int i = 0; i < receiverId!.length; i++) {
-          request.fields['reciever_id[$i]'] = receiverId[i];
-        }
-      }
-      request.fields['subject'] = subject;
-      request.fields['msg'] = message;
-
-      StreamedResponse streamResponse = await request.send();
-      var response = await Response.fromStream(streamResponse);
-      if (response.statusCode == 200) {
-        var data = json.decode(response.body);
-
-        return data;
-      } else if (response.statusCode == 401) {
-        sessionExpired();
-        return {'status': false, 'Message': 'Session Expired.'};
-      } else {
-        return {'status': false, "Message": "Something Went Wrong"};
-      }
-    } catch (exception) {
-      return {'status': false, "Message": "Something Went Wrong"};
-    }
-  }
-
   //get student report message list.
   Future<dynamic> getStudentReportMessageList(
       String token, String cookie) async {
@@ -1038,34 +937,9 @@ class ApiClass{
     }
   }
 
-  //get common message list.
-  Future<dynamic> getCommonMessageList(String token, String cookie) async {
-    try {
-      Response res = await get(
-          Uri.parse("${liveBaseUrl}common_communicationList"),
-          headers: <String, String>{
-            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            'Authorization': "Basic $token",
-            'Cookie': cookie
-          });
-      if (res.statusCode == 200) {
-        var data = json.decode(res.body);
-        return data;
-      } else if (res.statusCode == 401) {
-        sessionExpired();
-        return {'status': false, 'Message': 'Session Expired.'};
-      } else {
-        return {'status': false, "Message": "Something Went Wrong"};
-      }
-    } catch (_) {
-      return {"status": false, "Message": "please try again"};
-    }
-  }
-
   //get Message Details.
   Future<dynamic> getMessageDetails(
-      {required int isCommonOrStudentReport,
-      required String token,
+      {required String token,
       required String cookie,
       required String messageId}) async {
     try {
@@ -1121,73 +995,6 @@ class ApiClass{
       }
     } catch (_) {
       return {"status": false, "Message": "please try again"};
-    }
-  }
-
-  //send Message to Assistant
-  Future<dynamic> sendMessageToAssistant(
-      {required String token,
-      required String cookie,
-      required String senderId,
-      required String receiverId,
-      required String studentId,
-      required String subject,
-      required String message,
-      required String attachment}) async {
-    try {
-      final MultipartRequest request =
-          MultipartRequest('POST', Uri.parse("${liveBaseUrl}sendPtoAMessage"));
-      request.headers
-          .addAll({"Authorization": "Basic $token", 'Cookie': cookie});
-
-      if (attachment.isEmpty) {
-        request.fields["attachment"] = attachment;
-      } else {
-        request.files
-            .add(await MultipartFile.fromPath('attachment', attachment));
-      }
-
-      request.fields["subject"] = subject;
-      request.fields["msg"] = message;
-      request.fields["sender_id"] = senderId;
-      request.fields["receiver_id"] = receiverId;
-      request.fields["student_id"] = studentId;
-
-      StreamedResponse streamResponse = await request.send();
-      var response = await Response.fromStream(streamResponse);
-      if (response.statusCode == 200) {
-        var data = json.decode(response.body);
-        return data;
-      } else if (response.statusCode == 401) {
-        sessionExpired();
-        return {'status': false, 'Message': 'Session Expired.'};
-      } else {
-        return {'status': false, "Message": "Something Went Wrong"};
-      }
-    } catch (exception) {
-      return {"status": false, "Message": "please try again. $exception"};
-    }
-  }
-
-  Future<dynamic> getAssistantList(String token, String cookie) async {
-    try {
-      Response res = await get(Uri.parse('${liveBaseUrl}assistanList'),
-          headers: <String, String>{
-            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            'Authorization': "Basic $token",
-            'Cookie': cookie
-          });
-      if (res.statusCode == 200) {
-        var data = json.decode(res.body);
-        return data;
-      } else if (res.statusCode == 401) {
-        sessionExpired();
-        return {'status': false, 'Message': 'Session Expired.'};
-      } else {
-        return {'status': false, "Message": "Something Went Wrong"};
-      }
-    } catch (_) {
-      return {'status': false, "Message": "Something Went Wrong"};
     }
   }
 
@@ -2671,6 +2478,8 @@ String getSelectedFieldName(SelectOptionFromCategory1? selectedCategory) {
           'Cookie': cookie,
         },
       );
+      // Quien no ficha (familias, alumnado) recibe un 401: no es una sesión caducada.
+      if (response.statusCode == 401) return {'status': false};
       return _respuestaJornada(response);
     } catch (exception) {
       return {'status': false, 'Message': 'Exception: $exception'};

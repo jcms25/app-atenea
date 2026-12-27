@@ -43,6 +43,8 @@ class ChatItem {
   final String? lastSubject;
   final String? lastDate;
   final int unread;
+  final int lastMid; // último mensaje del chat
+  final int clearedMid; // hasta qué mensaje lo ha vaciado el usuario
 
   ChatItem({
     this.chatType,
@@ -53,6 +55,8 @@ class ChatItem {
     this.lastSubject,
     this.lastDate,
     this.unread = 0,
+    this.lastMid = 0,
+    this.clearedMid = 0,
   });
 
   factory ChatItem.fromJson(Map<String, dynamic> json) {
@@ -67,8 +71,12 @@ class ChatItem {
       unread: json['unread'] is int
           ? json['unread']
           : int.tryParse(json['unread']?.toString() ?? '0') ?? 0,
+      lastMid: int.tryParse(json['last_mid']?.toString() ?? '0') ?? 0,
+      clearedMid: int.tryParse(json['cleared_mid']?.toString() ?? '0') ?? 0,
     );
   }
 
   bool get isGroup => chatType == 'group';
+
+  bool get isCleared => clearedMid > 0 && clearedMid >= lastMid;
 }

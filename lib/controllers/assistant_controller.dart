@@ -87,8 +87,6 @@ class AssistantController extends ChangeNotifier {
 
     setIsLoading(isLoading: true);
 
-    // ✅ SIN Authorization — el endpoint usa __return_true y get_userdata($uid)
-    // Añadir Basic Auth hace que WordPress devuelva 401 antes de llegar al callback
     dynamic response = await Api.httpRequest(
         requestType: RequestType.post,
         endPoint: "assistance_edit_profile/$userId",

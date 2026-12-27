@@ -1,6 +1,8 @@
 import 'package:colegia_atenea/controllers/student_parent_teacher_controller.dart';
 import 'package:colegia_atenea/models/chat_detail_model.dart';
 import 'package:colegia_atenea/utils/app_textstyle.dart';
+import 'package:colegia_atenea/views/custom_widgets/chat_photo.dart';
+import 'package:colegia_atenea/views/custom_widgets/clear_chat_dialog.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_app_bar_widget.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_loader.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../../../utils/app_colors.dart';
 import '../../../../utils/app_constants.dart';
+import '../../../../utils/link_utils.dart';
 import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
@@ -37,6 +40,10 @@ class ChatDetailScreenChild extends State<ChatDetailScreen> {
   final TextEditingController _replyController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
+  // Los mensajes se cargan por tramos, empezando por los últimos.
+  static const int _pageSize = 50;
+  int _limit = _pageSize;
+
   // Suscripción a los push recibidos con el chat abierto.
   StreamSubscription<RemoteMessage>? _fcmSubscription;
 
@@ -46,10 +53,7 @@ class ChatDetailScreenChild extends State<ChatDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       studentParentTeacherController =
           Provider.of<StudentParentTeacherController>(context, listen: false);
-      studentParentTeacherController?.getChatDetail(
-        chatType: widget.chatType,
-        chatId: widget.chatId,
-      );
+      _loadMessages(showLoader: true);
       // Fase 2: marcar como leídos los mensajes al abrir el chat
       studentParentTeacherController?.markChatRead(
         chatType: widget.chatType,
@@ -66,11 +70,7 @@ class ChatDetailScreenChild extends State<ChatDetailScreen> {
           FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         final String type = message.data["type"] ?? "";
         if (type == "Message" || type == "New Sub Message") {
-          studentParentTeacherController?.getChatDetail(
-            chatType: widget.chatType,
-            chatId: widget.chatId,
-            showLoader: false,
-          );
+          _loadMessages(showLoader: false);
           _scrollToBottom();
         }
       });
@@ -85,11 +85,45 @@ class ChatDetailScreenChild extends State<ChatDetailScreen> {
     super.dispose();
   }
 
+  void _loadMessages({required bool showLoader}) {
+    studentParentTeacherController?.getChatDetail(
+      chatType: widget.chatType,
+      chatId: widget.chatId,
+      limit: _limit,
+      showLoader: showLoader,
+    );
+  }
+
+  void _loadPrevious() {
+    _limit += _pageSize;
+    _loadMessages(showLoader: true);
+  }
+
+  Future<void> _clearChat({required bool remove}) async {
+    final int lastMid =
+        studentParentTeacherController?.chatDetailData?.lastMid ?? 0;
+    final bool done = await confirmClearChat(
+      context,
+      chatType: widget.chatType,
+      chatId: widget.chatId,
+      chatName: widget.chatName,
+      lastMid: lastMid,
+      remove: remove,
+    );
+    if (!done || !mounted) return;
+    if (remove) {
+      Get.back();
+    } else {
+      _loadMessages(showLoader: true);
+    }
+  }
+
+  // La lista está invertida: el final de la conversación es la posición 0.
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          0,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );
@@ -122,6 +156,16 @@ class ChatDetailScreenChild extends State<ChatDetailScreen> {
                 textSize: 18, textColor: AppColors.white),
             overflow: TextOverflow.ellipsis,
           ),
+          actionIcons: [
+            PopupMenuButton<bool>(
+              icon: const Icon(Icons.more_vert, color: AppColors.orange),
+              onSelected: (remove) => _clearChat(remove: remove),
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: false, child: Text("Vaciar conversación")),
+                PopupMenuItem(value: true, child: Text("Eliminar chat")),
+              ],
+            ),
+          ],
         ),
         body: Stack(
           children: [
@@ -134,7 +178,7 @@ class ChatDetailScreenChild extends State<ChatDetailScreen> {
                       if (data == null) {
                         return const SizedBox.shrink();
                       }
-                      if (data.messages.isEmpty) {
+                      if (data.messages.isEmpty && !data.hasMore) {
                         return Center(
                           child: Text(
                             "No hay mensajes en esta conversación",
@@ -144,18 +188,32 @@ class ChatDetailScreenChild extends State<ChatDetailScreen> {
                           ),
                         );
                       }
-                      _scrollToBottom();
-                      return ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.all(12),
-                        itemCount: data.messages.length,
-                        itemBuilder: (context, index) {
-                          final ChatMessage msg = data.messages[index];
-                          return _ChatBubble(
-                            message: msg,
-                            isGroupChat: _isGroup,
-                          );
-                        },
+                      final int count = data.messages.length;
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: ListView.builder(
+                          controller: _scrollController,
+                          reverse: true,
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.all(12),
+                          itemCount: count + (data.hasMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index == count) {
+                              return Center(
+                                child: TextButton(
+                                  onPressed: _loadPrevious,
+                                  child: const Text("Ver anteriores",
+                                      style: TextStyle(
+                                          color: AppColors.primary)),
+                                ),
+                              );
+                            }
+                            return _ChatBubble(
+                              message: data.messages[count - 1 - index],
+                              isGroupChat: _isGroup,
+                            );
+                          },
+                        ),
                       );
                     },
                   ),
@@ -164,9 +222,11 @@ class ChatDetailScreenChild extends State<ChatDetailScreen> {
                 if (!_isGroup)
                   _ReplyBar(
                     controller: _replyController,
-                    onSend: (String? filePath) async {
+                    onSend: (String? filePath, String link) async {
                       final text = _replyController.text.trim();
-                      if (text.isEmpty && filePath == null) return;
+                      if (text.isEmpty && filePath == null && link.isEmpty) {
+                        return;
+                      }
                       final ctrl = studentParentTeacherController;
                       if (ctrl == null) return;
 
@@ -178,16 +238,13 @@ class ChatDetailScreenChild extends State<ChatDetailScreen> {
                       final res = await ctrl.sendMessage(
                         messageSubject: widget.chatName,
                         description: text,
+                        link: link,
                         receiverId: widget.chatId,
                       );
                       ctrl.setSelectedFilePath(selectedFilePath: null);
 
                       if (res['status'] == true) {
-                        ctrl.getChatDetail(
-                          chatType: widget.chatType,
-                          chatId: widget.chatId,
-                          showLoader: false,
-                        );
+                        _loadMessages(showLoader: false);
                         _scrollToBottom();
                       } else {
                         AppConstants.showCustomToast(
@@ -243,8 +300,14 @@ class _ChatBubble extends StatelessWidget {
         message.isBroadcast &&
         (message.groupName != null && message.groupName!.trim().isNotEmpty);
     final String? avatarUrl = message.senderImage;
-    final bool hasAttachment =
-        message.attachments != null && message.attachments!.isNotEmpty;
+    final String attachment = message.attachments ?? "";
+    final bool hasAttachment = attachment.isNotEmpty;
+    // Enlace del formulario web. Algunos antiguos no llevan https://.
+    final String rawLink = message.link?.trim() ?? "";
+    final String linkUrl = rawLink.isEmpty ||
+            rawLink.startsWith(RegExp(r'https?://', caseSensitive: false))
+        ? rawLink
+        : "https://$rawLink";
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -335,29 +398,30 @@ class _ChatBubble extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 4),
-                  if (hasAttachment)
+                  if (linkUrl.isNotEmpty)
                     GestureDetector(
                       onTap: () {
                         Provider.of<StudentParentTeacherController>(context,
                                 listen: false)
-                            .openUrl(url: message.attachments ?? "");
+                            .openUrl(url: linkUrl);
                       },
                       child: Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.attach_file,
-                                size: 14, color: Colors.blueGrey),
+                            const Icon(Icons.link,
+                                size: 16, color: Color(0xFF1565C0)),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
-                                message.attachments!.split("/").last,
+                                rawLink,
                                 style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.blueGrey,
+                                  fontSize: 14,
+                                  color: Color(0xFF1565C0),
                                   decoration: TextDecoration.underline,
                                 ),
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -365,13 +429,31 @@ class _ChatBubble extends StatelessWidget {
                         ),
                       ),
                     ),
-                  Text(
-                    timeStr,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey[500],
-                    ),
-                    textAlign: TextAlign.right,
+                  if (hasAttachment)
+                    if (isPhotoUrl(attachment))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6, bottom: 4),
+                        child: ChatPhoto(
+                          url: attachment,
+                          fallback: _AttachmentLink(url: attachment),
+                        ),
+                      )
+                    else
+                      _AttachmentLink(url: attachment),
+                  Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        timeStr,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.grey[500],
+                        ),
+                      ),
+                      if (_ProfileTag.profiles.containsKey(message.perfil))
+                        _ProfileTag(profile: message.perfil),
+                    ],
                   ),
                 ],
               ),
@@ -402,9 +484,91 @@ class _ChatBubble extends StatelessWidget {
   }
 }
 
+// Adjunto que no es una foto: clip y nombre del archivo.
+class _AttachmentLink extends StatelessWidget {
+  final String url;
+
+  const _AttachmentLink({required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Provider.of<StudentParentTeacherController>(context, listen: false)
+            .openUrl(url: url);
+      },
+      child: Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.attach_file, size: 14, color: Colors.blueGrey),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                url.split("/").last,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.blueGrey,
+                  decoration: TextDecoration.underline,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Perfil con el que se escribió un mensaje. Solo lo envía el servidor
+/// cuando el remitente tiene varios perfiles.
+class _ProfileTag extends StatelessWidget {
+  final String profile;
+
+  const _ProfileTag({required this.profile});
+
+  static const Map<String, (String, IconData, Color)> profiles = {
+    'familia': ('Familia', Icons.favorite_border, Color(0xFF2E6B2E)),
+    'profesorado': ('Profesorado', Icons.school_outlined, Color(0xFF154F94)),
+    'guarderia': (
+      'Guardería',
+      Icons.sentiment_satisfied_alt,
+      Color(0xFF9A4A00)
+    ),
+    'administracion': (
+      'Administración',
+      Icons.account_balance_outlined,
+      Color(0xFF6A2C8A)
+    ),
+    'alumnado': ('Alumnado', Icons.backpack_outlined, Color(0xFF4A4A4A)),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final (String label, IconData icon, Color color) = profiles[profile]!;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 13, color: color),
+        const SizedBox(width: 3),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _ReplyBar extends StatefulWidget {
   final TextEditingController controller;
-  final Future<void> Function(String? filePath) onSend;
+  final Future<void> Function(String? filePath, String link) onSend;
 
   const _ReplyBar({required this.controller, required this.onSend});
 
@@ -413,7 +577,22 @@ class _ReplyBar extends StatefulWidget {
 }
 
 class _ReplyBarState extends State<_ReplyBar> {
+  final TextEditingController _linkController = TextEditingController();
   String? _selectedFilePath;
+  bool _showLink = false;
+
+  @override
+  void dispose() {
+    _linkController.dispose();
+    super.dispose();
+  }
+
+  void _toggleLink() {
+    setState(() {
+      _showLink = !_showLink;
+      _linkController.clear();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -452,6 +631,34 @@ class _ReplyBarState extends State<_ReplyBar> {
                 ],
               ),
             ),
+          if (_showLink)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  const Icon(Icons.link, size: 16, color: Colors.blueGrey),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: TextField(
+                      controller: _linkController,
+                      autofocus: true,
+                      keyboardType: TextInputType.url,
+                      style: const TextStyle(fontSize: 14),
+                      decoration: const InputDecoration(
+                        hintText: "https://",
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  GestureDetector(
+                    onTap: _toggleLink,
+                    child: const Icon(Icons.close,
+                        size: 16, color: Colors.grey),
+                  ),
+                ],
+              ),
+            ),
           Row(
             children: [
               GestureDetector(
@@ -471,6 +678,20 @@ class _ReplyBarState extends State<_ReplyBar> {
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.attach_file,
+                      size: 18, color: Colors.blueGrey),
+                ),
+              ),
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: _toggleLink,
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary.withValues(alpha: 0.08),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.link,
                       size: 18, color: Colors.blueGrey),
                 ),
               ),
@@ -502,8 +723,19 @@ class _ReplyBarState extends State<_ReplyBar> {
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () async {
-                  await widget.onSend(_selectedFilePath);
-                  setState(() => _selectedFilePath = null);
+                  final String? link = normalizeLink(_linkController.text);
+                  if (link == null) {
+                    AppConstants.showCustomToast(
+                        status: false, message: "linkInvalid".tr);
+                    return;
+                  }
+                  await widget.onSend(_selectedFilePath, link);
+                  if (!mounted) return;
+                  setState(() {
+                    _selectedFilePath = null;
+                    _showLink = false;
+                    _linkController.clear();
+                  });
                 },
                 child: Container(
                   width: 40,

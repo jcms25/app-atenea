@@ -1,6 +1,4 @@
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:colegia_atenea/models/assistant/assistant_classlist_model.dart';
-import 'package:colegia_atenea/models/assistant/assistant_cmn_message_student_list.dart';
 import 'package:colegia_atenea/models/assistant/assistant_login_model.dart';
 import 'package:colegia_atenea/models/assistant/assistant_sub_slot_model.dart';
 import 'package:colegia_atenea/services/app_shared_preferences.dart';
@@ -11,12 +9,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
-import 'package:multi_select_flutter/multi_select_flutter.dart';
 
 import '../../models/assistant/parent_model_assistant_model.dart';
 import '../../services/api_class.dart';
-
-enum SelectOption { selected, all }
 
 enum SelectOptionFromCategory1 { todo, bastante, poco, nada }
 
@@ -25,16 +20,12 @@ enum SelectOptionFromCategory2 { si, no }
 enum SelectOptionFromCategory3 { pipi, caca }
 
 class NewCommunication extends StatefulWidget {
-  //0 for common message
-  //1 for student report
-  final int isCommonMessageOrStudentReport;
   final String? classId;
   final String? studentId;
   final List<TempParentModel>? listOfParent;
 
   const NewCommunication(
       {super.key,
-      required this.isCommonMessageOrStudentReport,
       this.classId,
       this.studentId,
       this.listOfParent});
@@ -46,19 +37,9 @@ class NewCommunication extends StatefulWidget {
 }
 
 class NewCommunicationChild extends State<NewCommunication> {
-  SelectOption? selectOption = SelectOption.all;
-
   final TextEditingController _subject = TextEditingController();
   final TextEditingController _message = TextEditingController();
   List<TextEditingController>? _controllers = [];
-
-  late Datum selectedClass;
-  List<Datum> classList = [
-    Datum(cid: "igex404", cName: "---${"asClass".tr}---")
-  ];
-
-  List<StudentDataDatum> studentDataList = [];
-  List<String> selectStudentList = [];
 
   String fileName = "asChoose".tr;
   int isFileSelected = 0; //0 file not selected , 1 file selected
@@ -135,18 +116,8 @@ class NewCommunicationChild extends State<NewCommunication> {
   @override
   void initState() {
     super.initState();
-    selectedClass = classList[0];
-    if (widget.isCommonMessageOrStudentReport == 0) {
-      setState(() {
-        isLoading = true;
-      });
-      getClassList();
-    } else {
-      setState(() {
-        isLoading = true;
-      });
-      getSubSlotList();
-    }
+    isLoading = true;
+    getSubSlotList();
   }
 
   @override
@@ -173,7 +144,7 @@ class NewCommunicationChild extends State<NewCommunication> {
         backgroundColor: AppColors.primary,
         elevation: 0,
         title: Text(
-          widget.isCommonMessageOrStudentReport == 0 ? 'asNew'.tr : 'asNew2'.tr,
+          'asNew2'.tr,
           style: const TextStyle(
               fontFamily: "Outfit",
               fontWeight: FontWeight.w500,
@@ -191,186 +162,6 @@ class NewCommunicationChild extends State<NewCommunication> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    widget.isCommonMessageOrStudentReport == 0
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "asClass".tr,
-                                style: labelTextStyle,
-                              ),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              Container(
-                                width: MediaQuery.of(context).size.width,
-                                height: 60,
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(5),
-                                    // color: AppColors.primary.withOpacity(0.05)
-                                    color: AppColors.primary.withValues(alpha: 0.05)
-                                ),
-                                child: DropdownButton<Datum>(
-                                  isExpanded: true,
-                                  value: selectedClass,
-                                  underline: const SizedBox(),
-                                  icon: const Icon(Icons.arrow_drop_down_sharp),
-                                  items: classList
-                                      .map<DropdownMenuItem<Datum>>((Datum e) {
-                                    return DropdownMenuItem<Datum>(
-                                      value: e,
-                                      child: Text(
-                                        e.cName,
-                                        style: labelTextStyle.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            // color: AppColors.secondary
-                                            //     .withOpacity(0.4)
-                                            color: AppColors.secondary.withValues(alpha: 0.4)
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                  onChanged: (Datum? value) {
-                                    setState(() {
-                                      selectedClass = value!;
-                                    });
-                                    if (selectOption == SelectOption.selected) {
-                                      setState(() {
-                                        isLoading = true;
-                                      });
-                                      getStudentList(value!.cid);
-                                    }
-                                  },
-                                ),
-                              ),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              Text(
-                                "asParent".tr,
-                                style: labelTextStyle,
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Radio(
-                                    value: SelectOption.all,
-                                    groupValue: selectOption,
-                                    onChanged: (SelectOption? val) {
-                                      setState(() {
-                                        selectOption = val;
-                                      });
-                                    },
-                                    activeColor: AppColors.primary,
-                                  ),
-                                  Text(
-                                    "asAll".tr,
-                                    style:
-                                        labelTextStyle.copyWith(fontSize: 14),
-                                  )
-                                ],
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Radio(
-                                    value: SelectOption.selected,
-                                    groupValue: selectOption,
-                                    onChanged: (SelectOption? val) {
-                                      setState(() {
-                                        selectOption = val;
-                                      });
-
-                                      if (selectOption ==
-                                              SelectOption.selected &&
-                                          selectedClass.cid != "igex404") {
-                                        setState(() {
-                                          isLoading = true;
-                                        });
-                                        getStudentList(selectedClass.cid);
-                                      }
-                                    },
-                                    activeColor: AppColors.primary,
-                                  ),
-                                  Text(
-                                    "asSelect".tr,
-                                    style:
-                                        labelTextStyle.copyWith(fontSize: 14),
-                                  )
-                                ],
-                              ),
-                            ],
-                          )
-                        : const SizedBox.shrink(),
-                    selectOption == SelectOption.selected
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              Text(
-                                "asStd".tr,
-                                style: labelTextStyle,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              MultiSelectDialogField(
-                                dialogHeight: 300,
-                                buttonText: Text(
-                                  "---${"asStd".tr}---",
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w400,
-                                      fontFamily: "Outfit",
-                                      fontSize: 16,
-                                      color: AppColors.secondary),
-                                ),
-                                decoration: BoxDecoration(
-                                    // color: AppColors.primary.withOpacity(0.05),
-                                    color: AppColors.primary.withValues(alpha: 0.05),
-                                    border: Border.all(
-                                        // color: AppColors.secondary
-                                        //     .withOpacity(0.5),
-                                        color: AppColors.secondary.withValues(alpha: 0.5),
-                                        width: 0),
-                                    borderRadius: BorderRadius.circular(5)),
-                                items: studentDataList
-                                    .map((e) => MultiSelectItem(
-                                        e.wpUsrId, e.studentName))
-                                    .toList(),
-                                onConfirm: (value) {
-                                  selectStudentList.clear();
-                                  for (int i = 0; i < value.length; i++) {
-                                    selectStudentList.add(value[i]);
-                                  }
-                                },
-                                cancelText: Text(
-                                  'asCancel'.tr,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w400,
-                                      fontFamily: "Outfit",
-                                      fontSize: 16,
-                                      color: AppColors.primary),
-                                ),
-                                listType: MultiSelectListType.LIST,
-                                selectedColor: AppColors.primary,
-                                title: Text(
-                                  "asStd".tr,
-                                  style: const TextStyle(
-                                      fontSize: 18,
-                                      fontFamily: "Outfit",
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.w400),
-                                ),
-                              ),
-                              const SizedBox(
-                                height: 10,
-                              )
-                            ],
-                          )
-                        : const SizedBox.shrink(),
                     Text(
                       "asSub".tr,
                       style: labelTextStyle,
@@ -427,9 +218,7 @@ class NewCommunicationChild extends State<NewCommunication> {
                     ),
 
                     //New Data Added On 19-06-2024
-                    Visibility(
-                        visible: widget.isCommonMessageOrStudentReport == 1,
-                        child: Column(
+                    Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
@@ -817,17 +606,13 @@ class NewCommunicationChild extends State<NewCommunication> {
                               ],
                             ),
                           ],
-                        )),
+                        ),
 
-                    Visibility(
-                        visible: widget.isCommonMessageOrStudentReport == 1,
-                        child: const SizedBox(
+                    const SizedBox(
                           height: 10,
-                        )),
+                        ),
 
-                    Visibility(
-                        visible: widget.isCommonMessageOrStudentReport == 1,
-                        child: Row(
+                    Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
@@ -913,11 +698,9 @@ class NewCommunicationChild extends State<NewCommunication> {
                               ),
                             )
                           ],
-                        )),
+                        ),
 
-                    Visibility(
-                        visible: widget.isCommonMessageOrStudentReport == 1,
-                        child: Container(
+                    Container(
                           width: MediaQuery.of(context).size.width,
                           margin: const EdgeInsets.only(top: 10, bottom: 10),
                           decoration: BoxDecoration(
@@ -1027,7 +810,7 @@ class NewCommunicationChild extends State<NewCommunication> {
                                         },
                                       ),
                           ),
-                        )),
+                        ),
                     Text(
                       "asAtch".tr,
                       style: labelTextStyle,
@@ -1071,32 +854,13 @@ class NewCommunicationChild extends State<NewCommunication> {
                       height: 60,
                       child: ElevatedButton(
                         onPressed: () {
-                          // if(selectedClass.cid != "igex404" && selectOption == SelectOption.all){
-                          //   setState(() {
-                          //     isLoading = true;
-                          //   });
-                          //   // sendCommonMessage(token: "YXNzaXN0YW50MToxMjM0NTY=", classId: selectedClass.cid, subject: _subject.text, message: _message.text, isFileSelected: 0, toAllOrSelected: 0);
-                          // }
-
-                          if (widget.isCommonMessageOrStudentReport == 0) {
-                            if (_subject.text.isEmpty) {
-                            } else {
-                              if (selectedClass.cid != "igex404") {
-                                setState(() {
-                                  isLoading = true;
-                                });
-                                sendCommonMessage();
-                              } else {}
-                            }
+                          if (_subject.text.isEmpty) {
+                            Fluttertoast.showToast(msg: "please enter text");
                           } else {
-                            if (_subject.text.isEmpty) {
-                              Fluttertoast.showToast(msg: "please enter text");
-                            } else {
-                              setState(() {
-                                isLoading = true;
-                              });
-                              sendReportMessageOfStudent();
-                            }
+                            setState(() {
+                              isLoading = true;
+                            });
+                            sendReportMessageOfStudent();
                           }
                         },
                         style: ElevatedButton.styleFrom(
@@ -1154,62 +918,6 @@ class NewCommunicationChild extends State<NewCommunication> {
         isFileSelected = 1;
       });
       // File file = File(result.files.single.path);
-    }
-  }
-
-  //this will get class list
-  void getClassList() async {
-    // ApiClass apiClass = ApiClass();
-    // SessionManagement sessionManagement = SessionManagement();
-    // Assistant assistant = await sessionManagement.getAssistantDetail();
-
-    AssistantData? assistant = AppSharedPreferences.getAssistantLoggedInData();
-    String token = AppSharedPreferences.getBasicAthToken() ?? "";
-    dynamic tempChildList = await ApiClass().getAsClassList(
-        token, assistant?.cookie ?? "");
-    if (tempChildList['status']) {
-      ClassListModel classListModel = ClassListModel.fromJson(tempChildList);
-      List<Datum> tempClassList = [selectedClass];
-      tempClassList.addAll(classListModel.data ?? []);
-      setState(() {
-        classList = tempClassList;
-        isLoading = false;
-      });
-    } else {
-      setState(() {
-        isLoading = false;
-      });
-    }
-  }
-
-  //this will get student list according to selected class
-  void getStudentList(String id) async {
-    // ApiClass apiclass = ApiClass();
-    // SessionManagement sessionManagement = SessionManagement();
-    // Assistant assistant = await sessionManagement.getAssistantDetail();
-
-    AssistantData? assistant = AppSharedPreferences.getAssistantLoggedInData();
-    String token = AppSharedPreferences.getBasicAthToken() ?? "";
-    dynamic tempChildList = await ApiClass().getStudentListForCommonMessage(
-        token, id, assistant?.cookie ?? "");
-    if (tempChildList['status']) {
-      StudentListModel studentListModel =
-          StudentListModel.fromJson(tempChildList);
-      List<StudentDataDatum> tempStudentList = [];
-      tempStudentList.addAll(studentListModel.data);
-      setState(() {
-        studentDataList = tempStudentList;
-        isLoading = false;
-      });
-    }
-    else {
-      List<StudentDataDatum> tempStudentList = [];
-      tempStudentList
-          .add(StudentDataDatum(wpUsrId: "igex12", studentName: 'asNoStd'.tr));
-      setState(() {
-        studentDataList = tempStudentList;
-        isLoading = false;
-      });
     }
   }
 
@@ -1285,86 +993,6 @@ class NewCommunicationChild extends State<NewCommunication> {
     }
   }
 
-  //this will send common message.
-  void sendCommonMessage() async {
-    // ApiClass apiClass = ApiClass();
-    // SessionManagement sessionManagement = SessionManagement();
-    // Assistant assistant = await sessionManagement.getAssistantDetail();
-
-
-    AssistantData? assistant = AppSharedPreferences.getAssistantLoggedInData();
-    String token = AppSharedPreferences.getBasicAthToken() ?? "";
-
-    String senderId = assistant?.id ?? "";
-    if (isFileSelected == 0) {
-      //common message send without attachment.
-      Map<String, dynamic> bodyData =
-          formBodyDataOfCommonMessage(senderId: senderId);
-      dynamic res = await ApiClass().sendCommonMessageWithOutAttachment(
-          bodyData, token, assistant?.cookie ?? "");
-      if (res['status']) {
-        Fluttertoast.showToast(msg: 'parentSendMessage'.tr);
-        setState(() {
-          isLoading = false;
-        });
-        back();
-      } else {
-        setState(() {
-          isLoading = false;
-        });
-      }
-    } else {
-      //common message send with attachment.
-      if (selectOption == SelectOption.all) {
-        //to all parent
-        dynamic res = await ApiClass().sendCommonMessageWithAttachment(
-            token: token,
-            senderId: senderId,
-            subject: _subject.text,
-            message: _message.text,
-            attachment: fileName,
-            toAllOrParent: 0,
-            classId: selectedClass.cid,
-            cookie: assistant?.cookie ?? "");
-        if (res['status']) {
-          setState(() {
-            isLoading = false;
-          });
-          Fluttertoast.showToast(msg: 'parentSendMessage'.tr);
-          back();
-        } else {
-          setState(() {
-            isLoading = false;
-          });
-          Fluttertoast.showToast(msg: res['Message']);
-        }
-      } else {
-        //selected student parent
-        dynamic res = await ApiClass().sendCommonMessageWithAttachment(
-            token: token,
-            senderId: senderId,
-            subject: _subject.text,
-            message: _message.text,
-            attachment: fileName,
-            toAllOrParent: 1,
-            receiverId: selectStudentList,
-            cookie: assistant?.cookie ?? "");
-        if (res['status']) {
-          setState(() {
-            isLoading = false;
-          });
-          Fluttertoast.showToast(msg: 'parentSendMessage'.tr);
-          back();
-        } else {
-          setState(() {
-            isLoading = false;
-          });
-          Fluttertoast.showToast(msg: res['Message']);
-        }
-      }
-    }
-  }
-
   void back() {
     // Navigator.pushAndRemoveUntil(
     //     context,
@@ -1375,24 +1003,6 @@ class NewCommunicationChild extends State<NewCommunication> {
     //     (route) => false);
     Get.back();
 
-  }
-
-  Map<String, dynamic> formBodyDataOfCommonMessage({required String senderId}) {
-    // 0 : toAll
-    // 1 : selected
-    Map<String, dynamic> tempMap = {};
-    tempMap['sender_id'] = senderId;
-    if (selectOption == SelectOption.all) {
-      tempMap['classid'] = selectedClass.cid;
-    } else {
-      for (int i = 0; i < selectStudentList.length; i++) {
-        tempMap["reciever_id[$i]"] = selectStudentList[i];
-      }
-    }
-    tempMap['subject'] = _subject.text;
-    tempMap['msg'] = _message.text;
-    tempMap['attachment'] = fileName;
-    return tempMap;
   }
 
   int getDay() {

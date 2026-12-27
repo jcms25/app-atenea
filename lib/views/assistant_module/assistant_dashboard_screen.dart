@@ -34,6 +34,8 @@ class AssistantDashboardChild extends State<AssistantDashboard> {
           Provider.of<AssistantController>(context, listen: false);
       assistantController?.getAssistantDashboardData();
       assistantController?.fetchJornadaDisponible();
+      Provider.of<StudentParentTeacherController>(context, listen: false)
+          .getChatList(showLoader: false);
     });
   }
 
@@ -267,15 +269,12 @@ class AssistantDashboardChild extends State<AssistantDashboard> {
                                 style: CustomStyle.textValue
                                     .copyWith(color: AppColors.green),
                               ),
-                              Consumer<AssistantController>(
-                                builder:
-                                    (context, assistantController, child) {
+                              Consumer<StudentParentTeacherController>(
+                                builder: (context, chatController, child) {
+                                  final int unread = chatController.chatList
+                                      .fold<int>(0, (total, chat) => total + chat.unread);
                                   return Text(
-                                    assistantController
-                                                .assistantDashboardModel !=
-                                            null
-                                        ? "${assistantController.assistantDashboardModel?.count.commonMessageCount}"
-                                        : "",
+                                    unread > 0 ? "$unread sin leer" : "",
                                     style: CustomStyle.cardText
                                         .copyWith(color: AppColors.green),
                                   );

@@ -1,5 +1,6 @@
 import 'package:colegia_atenea/utils/app_colors.dart';
 
+import 'package:colegia_atenea/views/custom_widgets/clear_chat_dialog.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_loader.dart';
 import 'package:colegia_atenea/views/screens/send_message_screen.dart';
 import 'package:flutter/material.dart';
@@ -96,6 +97,42 @@ class MessageListScreen extends State<MessageScreen>
     }
   }
 
+  // Opciones de un chat al mantenerlo pulsado
+  Future<void> _showChatOptions(ChatItem chat) async {
+    final bool? remove = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.cleaning_services_outlined,
+                  color: AppColors.primary),
+              title: const Text("Vaciar conversación"),
+              onTap: () => Navigator.of(sheetContext).pop(false),
+            ),
+            ListTile(
+              leading:
+                  const Icon(Icons.delete_outline, color: AppColors.primary),
+              title: const Text("Eliminar chat"),
+              onTap: () => Navigator.of(sheetContext).pop(true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (remove == null || !mounted) return;
+    final bool done = await confirmClearChat(
+      context,
+      chatType: chat.chatType ?? "1to1",
+      chatId: chat.chatId ?? "",
+      chatName: chat.name ?? "",
+      lastMid: chat.lastMid,
+      remove: remove,
+    );
+    if (done && mounted) _refreshChatList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -173,7 +210,9 @@ class MessageListScreen extends State<MessageScreen>
                         return appController.tempChatList.isEmpty
                             ? Center(
                                 child: Text(
-                                  "No hay conversaciones",
+                                  appController.chatListError ??
+                                      "No hay conversaciones",
+                                  textAlign: TextAlign.center,
                                   style: AppTextStyle.getOutfit400(
                                       textSize: 16,
                                       textColor: AppColors.secondary),
@@ -196,6 +235,8 @@ class MessageListScreen extends State<MessageScreen>
                                           ));
                                       _refreshChatList();
                                     },
+                                    onLongPress: () =>
+                                        _showChatOptions(chat),
                                   );
                                 },
                                 separatorBuilder: (context, index) {
@@ -248,18 +289,21 @@ class ChatListTile extends StatelessWidget {
   final ChatItem chat;
   final String formattedDate;
   final VoidCallback onPressed;
+  final VoidCallback onLongPress;
 
   const ChatListTile({
     super.key,
     required this.chat,
     required this.formattedDate,
     required this.onPressed,
+    required this.onLongPress,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onPressed,
+      onLongPress: onLongPress,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 5),
         child: Row(
@@ -293,7 +337,7 @@ class ChatListTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    chat.lastMsg ?? "",
+                    chat.isCleared ? "Sin mensajes" : chat.lastMsg ?? "",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyle.getOutfit400(

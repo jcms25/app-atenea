@@ -6,7 +6,6 @@ import 'package:colegia_atenea/views/assistant_module/assistant_communication_re
 import 'package:colegia_atenea/views/custom_widgets/custom_app_bar_widget.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/evaluation_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/grade_screen.dart';
-import 'package:colegia_atenea/views/screens/class_menu_screens/send_message_to_assistant_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/student_list_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/subject_list_screen.dart';
 import 'package:colegia_atenea/views/screens/class_menu_screens/teacher_list_screen.dart';
@@ -223,13 +222,6 @@ class ClassMenuScreen extends StatelessWidget {
                             onPressed: () {
                               Get.to(() =>
                                   const ReportListScreen(showInParent: "1"));
-                            }),
-                        ClassMenuWidget(
-                            menuName: 'menu2'.tr,
-                            leadingIcon: Icons.send,
-                            onPressed: () {
-                              Get.to(() => SendMessageToAssistant(
-                                  studentId: studentData?.wpUsrId ?? ""));
                             }),
                       ],
                     )

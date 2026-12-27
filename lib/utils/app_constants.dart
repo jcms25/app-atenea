@@ -74,6 +74,12 @@ class AppConstants {
     MessageSendCategoryForTeacher.toAllParent
   ];
 
+  // Las asistentas solo escriben a las familias
+  static const List<MessageSendCategoryForTeacher> listOfCategoryToAssistantSendMessage = [
+    MessageSendCategoryForTeacher.parent,
+    MessageSendCategoryForTeacher.toAllParent
+  ];
+
 
   //role drop down
   static const List<String> roleDropDown = [
@@ -123,22 +129,6 @@ class AppConstants {
     OptionModel(optionId: 4, optionName: "events", optionIcon: AppImages.event),
   ];
 
-  //assistant
-  static List<OptionModel> bottomNavigationBarAssistant = [
-    const OptionModel(
-        optionId: 0, optionName: 'Dashboard', optionIcon: AppImages.dashboard),
-    const OptionModel(
-        optionId: 1, optionName: 'classes', optionIcon: AppImages.calender),
-    const OptionModel(
-        optionId: 2,
-        optionName: 'communication',
-        optionIcon: AppImages.message),
-    const OptionModel(
-        optionId: 3,
-        optionName: 'send report communication',
-        optionIcon: AppImages.dashboard)
-  ];
-
   //teacher
   static const List<OptionModel> bottomNavigationBarTeacher = [
     OptionModel(
@@ -164,7 +154,7 @@ class AppConstants {
         optionName: 'drawerOption1'.tr,
         optionIcon:  AppImages.asDashBoardActive),
     OptionModel(optionId: 1, optionName: 'asClassTitle'.tr, optionIcon: AppImages.asClassesActive),
-    OptionModel(optionId: 2, optionName: 'option1'.tr,optionIcon: AppImages.asMessageActive),
+    OptionModel(optionId: 2, optionName: 'option1'.tr,optionIcon: AppImages.message),
     OptionModel(optionId: 3, optionName: 'reportOption'.tr, optionIcon: AppImages.asStickyIcon),
     OptionModel(optionId: 4, optionName: 'Mi jornada', optionIcon: AppImages.jornada),
     OptionModel(optionId: 5, optionName: 'Comedor', optionIcon: '')
@@ -380,8 +370,6 @@ class AppConstants {
     {"name" : "subMenuDrawer19".tr},
     {"name" : "subMenuDrawer20".tr},
     {"name" : "subMenuDrawer21".tr},
-    {"name" : "subMenuDrawer22".tr},
-    {"name" : "subMenuDrawer23".tr},
     {"name" : "subMenuDrawer31".tr},
   ];
 

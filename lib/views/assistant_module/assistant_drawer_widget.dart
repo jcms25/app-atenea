@@ -361,10 +361,8 @@ class AssistantStoreMenuWidget extends StatelessWidget {
       title: Text(titulo,
           style: AppTextStyle.getOutfit500(
               textSize: 18, textColor: AppColors.secondary)),
-      onTap: () {
-        Get.back();
-        onTap();
-      },
+      // El menú queda abierto debajo: al volver de la tienda se elige adónde ir.
+      onTap: onTap,
     );
   }
 

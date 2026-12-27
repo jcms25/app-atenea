@@ -3,6 +3,7 @@ import 'package:colegia_atenea/models/get_teacher_list_send_message_model.dart';
 import 'package:colegia_atenea/models/student_list_model.dart';
 import 'package:colegia_atenea/utils/app_colors.dart';
 import 'package:colegia_atenea/utils/app_constants.dart';
+import 'package:colegia_atenea/utils/link_utils.dart';
 import 'package:colegia_atenea/utils/app_textstyle.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_app_bar_widget.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_button_widget.dart';
@@ -31,8 +32,27 @@ class MessageSendScreen extends StatefulWidget {
 class _MessageSendScreenChild extends State<MessageSendScreen> {
   final TextEditingController _messageController = TextEditingController();
   final TextEditingController _subjectController = TextEditingController();
+  final TextEditingController _linkController = TextEditingController();
 
   StudentParentTeacherController? studentParentTeacherController;
+
+  // Profesores y asistentas eligen clase y destinatarios; familias y
+  // alumnado eligen a una persona de una lista.
+  bool get _writesToClass =>
+      widget.roleType == RoleType.teacher ||
+      widget.roleType == RoleType.assistant;
+
+  Future<void> _loadAssistantRecipients() async {
+    final StudentParentTeacherController? ctrl =
+        studentParentTeacherController;
+    if (ctrl == null) return;
+    ctrl.studentsWithParents = [];
+    ctrl.clearSelectedParents();
+    await ctrl.getListOfClassesAssignToTeacher(showLoader: true);
+    if (!mounted || ctrl.listOfClassAssignToTeacher.isEmpty) return;
+    ctrl.getStudentsWithParents(
+        classId: ctrl.listOfClassAssignToTeacher[0].cid ?? "");
+  }
 
   @override
   void initState() {
@@ -41,7 +61,9 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
           studentParentTeacherController =
               Provider.of<StudentParentTeacherController>(context, listen: false);
-          if (widget.roleType != RoleType.teacher) {
+          if (widget.roleType == RoleType.assistant) {
+            _loadAssistantRecipients();
+          } else if (widget.roleType != RoleType.teacher) {
             studentParentTeacherController?.getListOfTeacherForMessageSend(
                 teacherId: widget.teacherId);
             if (widget.initialSubject != null) {
@@ -146,7 +168,7 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Visibility(
-                                visible: widget.roleType != RoleType.teacher,
+                                visible: !_writesToClass,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -217,7 +239,7 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                                   ],
                                 )),
                             Visibility(
-                                visible: widget.roleType == RoleType.teacher,
+                                visible: _writesToClass,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -283,8 +305,12 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                                                 ),
                                                 icon: const Icon(Icons
                                                     .arrow_drop_down_sharp),
-                                                items: AppConstants
-                                                    .listOfCategoryToTeacherSendMessage
+                                                items: (widget.roleType ==
+                                                            RoleType.assistant
+                                                        ? AppConstants
+                                                            .listOfCategoryToAssistantSendMessage
+                                                        : AppConstants
+                                                            .listOfCategoryToTeacherSendMessage)
                                                     .map(
                                                         (MessageSendCategoryForTeacher
                                                             e) {
@@ -630,6 +656,22 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                             const SizedBox(
                               height: 20,
                             ),
+                            Text(
+                              'linkTitle'.tr,
+                              style: AppTextStyle.getOutfit500(
+                                  textSize: 18, textColor: AppColors.secondary),
+                            ),
+                            const SizedBox(
+                              height: 10,
+                            ),
+                            CustomTextField(
+                                controller: _linkController,
+                                hintText: "https://",
+                                textInputType: TextInputType.url,
+                                validateFunction: (String? value) {}),
+                            const SizedBox(
+                              height: 20,
+                            ),
                             Text('attachTitle'.tr,
                                 style: AppTextStyle.getOutfit500(
                                     textSize: 18,
@@ -696,6 +738,14 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                                     return CustomButtonWidget(
                                         buttonTitle: "sendTitle".tr,
                                         onPressed: () async {
+                                          final String? link =
+                                              normalizeLink(_linkController.text);
+                                          if (link == null) {
+                                            AppConstants.showCustomToast(
+                                                status: false,
+                                                message: "linkInvalid".tr);
+                                            return;
+                                          }
                                           // ── Caso multiselección de alumnos ──────────────────────
                                           // Si la categoría es "student" y hay alumnos marcados
                                           // en la lista de seleccionados, se envía un mensaje
@@ -714,6 +764,7 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                                               final res = await studentParentTeacherController.sendMessage(
                                                 messageSubject: _subjectController.text,
                                                 description: _messageController.text,
+                                                link: link,
                                                 receiverId: s.wpUsrId,
                                                 replyId: widget.replyId,
                                                 silent: true,
@@ -738,9 +789,7 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                                             // Limpia selección y vuelve atrás como en el flujo normal
                                             studentParentTeacherController.clearSelectedStudents();
                                             if (ok > 0) {
-                                              studentParentTeacherController.setCurrentSelectedMessageType(
-                                                  currentSelectedMessageListType: AppConstants.messageType2);
-                                              studentParentTeacherController.getMessageList(showLoader: true);
+                                              studentParentTeacherController.getChatList(showLoader: false);
                                               Get.back();
                                               Get.back();
                                             }
@@ -765,6 +814,7 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                                               final res = await studentParentTeacherController.sendMessage(
                                                 messageSubject: _subjectController.text,
                                                 description: _messageController.text,
+                                                link: link,
                                                 receiverId: id,
                                                 replyId: widget.replyId,
                                                 silent: true,
@@ -789,9 +839,7 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                                             // Limpia selección y vuelve atrás como en el flujo normal
                                             studentParentTeacherController.clearSelectedParents();
                                             if (ok > 0) {
-                                              studentParentTeacherController.setCurrentSelectedMessageType(
-                                                  currentSelectedMessageListType: AppConstants.messageType2);
-                                              studentParentTeacherController.getMessageList(showLoader: true);
+                                              studentParentTeacherController.getChatList(showLoader: false);
                                               Get.back();
                                               Get.back();
                                             }
@@ -802,6 +850,7 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                                           await studentParentTeacherController.sendMessage(
                                               messageSubject: _subjectController.text,
                                               description: _messageController.text,
+                                              link: link,
                                               classId: studentParentTeacherController.currentSendingMessageCategory == MessageSendCategoryForTeacher.toAllStudent ||
                                                        studentParentTeacherController.currentSendingMessageCategory == MessageSendCategoryForTeacher.toAllParent
                                                        ? studentParentTeacherController.currentSelectedClass?.cid ?? "" : null,
@@ -816,9 +865,7 @@ class _MessageSendScreenChild extends State<MessageSendScreen> {
                                               replyId: widget.replyId,                                        
                                           ).then((res){                                            
                                             if(res['status']){
-                                              studentParentTeacherController.setCurrentSelectedMessageType(
-                                                  currentSelectedMessageListType: AppConstants.messageType2);
-                                              studentParentTeacherController.getMessageList(showLoader: true);
+                                              studentParentTeacherController.getChatList(showLoader: false);
                                               Get.back();
                                               Get.back();
                                             }

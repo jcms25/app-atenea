@@ -42,8 +42,6 @@ class AppImages{
   //assistant
   static const String asDashboard = "$rootPath/assistant_dashboard.svg";
   static const String asDashBoardActive = "$rootPath/assistant_dashboard_active.svg";
-  static const String asMessage = "$rootPath/assistant_message.svg";
-  static const String asMessageActive = "$rootPath/assistant_message_active.svg";
   static const String asClasses = "$rootPath/assistant_classes.svg";
   static const String asClassesActive = "$rootPath/assistant_classes_active.svg";
   static const String asPerson = "$rootPath/assistant_person.svg";

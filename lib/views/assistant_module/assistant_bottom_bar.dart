@@ -1,13 +1,17 @@
 import 'package:colegia_atenea/controllers/assistant_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../utils/app_colors.dart';
 import '../../utils/app_images.dart';
+import '../screens/jornada_screen.dart';
+import 'comedor_guarderia_screen.dart';
 
 /// Barra de navegación inferior del módulo de Asistencia.
-/// La pestaña marcada es la que indica el controlador.
+/// La pestaña marcada es la que indica el controlador. Mi jornada y Comedor
+/// no son pestañas: abren su propia pantalla, igual que desde el menú lateral.
 class AssistantBottomBar extends StatelessWidget {
   const AssistantBottomBar({super.key});
 
@@ -27,8 +31,16 @@ class AssistantBottomBar extends StatelessWidget {
             builder: (context, assistantController, child) {
           return BottomNavigationBar(
             backgroundColor: Colors.white,
-            onTap: (index) => assistantController
-                .setCurrentBottomIndexSelected(currentBottomIndexSelected: index),
+            onTap: (index) {
+              if (index < 4) {
+                assistantController.setCurrentBottomIndexSelected(
+                    currentBottomIndexSelected: index);
+              } else if (index == 4 && assistantController.tieneJornada) {
+                Get.to(() => const JornadaScreen());
+              } else {
+                Get.to(() => const ComedorGuarderiaScreen());
+              }
+            },
             currentIndex: assistantController.currentBottomIndexSelected,
             items: [
               BottomNavigationBarItem(
@@ -50,12 +62,20 @@ class AssistantBottomBar extends StatelessWidget {
               ),
               BottomNavigationBarItem(
                 icon: SvgPicture.asset(
-                  AppImages.asMessage,
+                  AppImages.message,
+                  width: 25,
+                  height: 25,
                   colorFilter: ColorFilter.mode(
                       AppColors.greyColor, BlendMode.srcIn),
                 ),
                 label: 'communication',
-                activeIcon: SvgPicture.asset(AppImages.asMessageActive),
+                activeIcon: SvgPicture.asset(
+                  AppImages.message,
+                  width: 25,
+                  height: 25,
+                  colorFilter: const ColorFilter.mode(
+                      AppColors.primary, BlendMode.srcIn),
+                ),
               ),
               BottomNavigationBarItem(
                 icon: Icon(
@@ -69,6 +89,25 @@ class AssistantBottomBar extends StatelessWidget {
                   size: 30,
                   color: AppColors.primary,
                 ),
+              ),
+              if (assistantController.tieneJornada)
+                BottomNavigationBarItem(
+                  icon: SvgPicture.asset(
+                    AppImages.jornada,
+                    width: 25,
+                    height: 25,
+                    colorFilter: const ColorFilter.mode(
+                        AppColors.greyColor, BlendMode.srcIn),
+                  ),
+                  label: 'Mi jornada',
+                ),
+              const BottomNavigationBarItem(
+                icon: Icon(
+                  Icons.restaurant_menu,
+                  size: 25,
+                  color: AppColors.greyColor,
+                ),
+                label: 'Comedor',
               ),
             ],
             type: BottomNavigationBarType.fixed,

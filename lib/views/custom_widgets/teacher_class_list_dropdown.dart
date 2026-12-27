@@ -136,11 +136,16 @@ class TeacherClassListDropdown extends StatelessWidget {
                     // (si no, quedan IDs "fantasma" de la clase anterior).
                     studentParentTeacherController.clearSelectedStudents();
                     studentParentTeacherController.clearSelectedParents();
-                    studentParentTeacherController.getListOfStudents(
-                        classId: teacherClassItem?.cid ?? "",
-                        roleType: RoleType.teacher);
-                    studentParentTeacherController.getListOfParents(
-                        classId: teacherClassItem?.cid ?? "");
+                    // Las asistentas solo escriben a familias: les basta
+                    // la lista de alumnos con sus padres.
+                    if (studentParentTeacherController.currentLoggedInUserRole !=
+                        RoleType.assistant) {
+                      studentParentTeacherController.getListOfStudents(
+                          classId: teacherClassItem?.cid ?? "",
+                          roleType: RoleType.teacher);
+                      studentParentTeacherController.getListOfParents(
+                          classId: teacherClassItem?.cid ?? "");
+                    }
                     // Carga la lista jerárquica para la vista nueva
                     // de envío a padres.
                     studentParentTeacherController.getStudentsWithParents(

@@ -22,8 +22,15 @@ class ChatDetailModel {
 class ChatDetailData {
   final ChatHeader? header;
   final List<ChatMessage> messages;
+  final bool hasMore; // hay mensajes anteriores sin cargar
+  final int lastMid; // último mensaje del chat
 
-  ChatDetailData({this.header, this.messages = const []});
+  ChatDetailData({
+    this.header,
+    this.messages = const [],
+    this.hasMore = false,
+    this.lastMid = 0,
+  });
 
   factory ChatDetailData.fromJson(Map<String, dynamic> json) {
     return ChatDetailData(
@@ -34,6 +41,8 @@ class ChatDetailData {
           ? List<ChatMessage>.from(
               (json['messages'] as List).map((e) => ChatMessage.fromJson(e)))
           : [],
+      hasMore: json['has_more'] == true,
+      lastMid: int.tryParse(json['last_mid']?.toString() ?? '0') ?? 0,
     );
   }
 }
@@ -71,6 +80,7 @@ class ChatMessage {
   final bool mine;
   final bool isBroadcast;
   final String? groupName;
+  final String perfil; // perfil con el que se escribió, o '' si no procede
 
   ChatMessage({
     this.mid = 0,
@@ -87,6 +97,7 @@ class ChatMessage {
     this.mine = false,
     this.isBroadcast = false,
     this.groupName,
+    this.perfil = '',
   });
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
@@ -119,6 +130,7 @@ class ChatMessage {
       mine: json['mine'] == true,
       isBroadcast: json['is_broadcast'] == true,
       groupName: json['group_name']?.toString(),
+      perfil: json['perfil']?.toString() ?? '',
     );
   }
 }

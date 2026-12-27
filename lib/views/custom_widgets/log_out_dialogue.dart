@@ -65,7 +65,9 @@ class LogOutDialogue extends StatelessWidget {
                           body: <String, dynamic>{
                             "user_id": assistantController.assistant?.id
                           }).then((response) async {
-                        if (response['status']) {
+                        // Con la sesión caducada el servidor responde 401: se cierra igual en el móvil.
+                        if (response['status'] == true ||
+                            response['unauthorized'] == true) {
                           AppConstants.assistantKey.currentState?.closeDrawer();
                           await AppSharedPreferences.loggedOutUser();
                           assistantController.onLogout();
@@ -107,7 +109,9 @@ class LogOutDialogue extends StatelessWidget {
                               .userdata?.parentWpUsrId ??
                               ""
                         }).then((response) async {
-                      if (response['status']) {
+                      // Con la sesión caducada el servidor responde 401: se cierra igual en el móvil.
+                      if (response['status'] == true ||
+                          response['unauthorized'] == true) {
                         AppConstants.mainScreenKey.currentState?.closeDrawer();
                         await AppSharedPreferences.loggedOutUser();
                         studentParentTeacherController.loggedOutClearData();

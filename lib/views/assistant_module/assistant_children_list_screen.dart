@@ -178,7 +178,7 @@ class AssistantChildrenScreenState extends State<AssistantChildrenScreen> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              Navigator.push(context, MaterialPageRoute(builder: (context)=>NewCommunication(isCommonMessageOrStudentReport: 1,classId: widget.classId,studentId: studentId,listOfParent: parent,)));
+                              Navigator.push(context, MaterialPageRoute(builder: (context)=>NewCommunication(classId: widget.classId,studentId: studentId,listOfParent: parent,)));
                             },
                             child: SvgPicture.asset(
                               "assets/images/compose_icon.svg",
@@ -189,7 +189,7 @@ class AssistantChildrenScreenState extends State<AssistantChildrenScreen> {
                           const SizedBox(height: 10,),
                           GestureDetector(
                             onTap: () {
-                              Navigator.push(context, MaterialPageRoute(builder: (context)=> CommunicationDetail(isCommonMessageOrStudentReport: 2,studentId: childList[index].wpUsrId, isButtonView: false,fromParent: false)));
+                              Navigator.push(context, MaterialPageRoute(builder: (context)=> CommunicationDetail(isCommonMessageOrStudentReport: 2,studentId: childList[index].wpUsrId,fromParent: false)));
                             },
                             child: const Icon(Icons.chat,color: AppColors.primary,),
                           ),

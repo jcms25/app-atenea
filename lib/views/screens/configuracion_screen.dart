@@ -217,7 +217,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
                     textSize: 18, textColor: AppColors.secondary),
               ),
               subtitle: Text(
-                'Muestra la Tienda en el menú para comprar con precios de empresa.',
+                'Muestra la Tienda en el menú.',
                 style: AppTextStyle.getOutfit400(
                     textSize: 14, textColor: AppColors.secondary),
               ),

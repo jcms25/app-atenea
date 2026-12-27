@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:colegia_atenea/controllers/store_controller.dart';
 import 'package:colegia_atenea/controllers/student_parent_teacher_controller.dart';
+import 'package:colegia_atenea/services/app_shared_preferences.dart';
 import 'package:colegia_atenea/utils/app_constants.dart';
 import 'package:colegia_atenea/utils/app_textstyle.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_app_bar_widget.dart';
@@ -186,7 +187,7 @@ class OrderHistoryWidget extends StatelessWidget {
                           final orderId = orderItem.orderId?.split("#").last ?? "";
                           final response = await http.get(Uri.parse(
                             'https://colegioatenea.es/wp-json/scl-api/v1/tiendapackingslip?order_id=$orderId'
-                          ));
+                          ), headers: AppSharedPreferences.getSessionHeaders());
                           if(response.statusCode == 200){
                             final data = jsonDecode(response.body);
                             if(data['status'] == true){

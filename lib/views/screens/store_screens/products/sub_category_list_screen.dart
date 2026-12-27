@@ -29,8 +29,16 @@ class _SubCategoryListScreenState extends State<SubCategoryListScreen> {
     storeController = Provider.of<StoreController>(context,listen: false);
     studentParentTeacherController = Provider.of<StudentParentTeacherController>(context,listen: false);
 
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp){
-      storeController?.getSubCategoriesOfCategory(categoryName: widget.categoryName, tiendaToken: studentParentTeacherController?.userdata?.tiendaToken ?? "");
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
+      await storeController?.getSubCategoriesOfCategory(categoryName: widget.categoryName, tiendaToken: studentParentTeacherController?.userdata?.tiendaToken ?? "");
+      //Si solo hay una subcategoría visible se salta este nivel y se abren directamente sus productos
+      final subcategorias = storeController?.listOfSubCategory ?? [];
+      if (mounted && subcategorias.length == 1) {
+        final unica = subcategorias.first;
+        storeController?.setListOfSubCategory(listOfSubCategory: []);
+        storeController?.setIsLoading(isLoading: false);
+        Get.off(() => ProductListScreen(categoryId: "${unica.id ?? ""}", categoryName: widget.categoryName));
+      }
     });
   }
 

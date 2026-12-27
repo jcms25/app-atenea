@@ -63,6 +63,19 @@ class AppSharedPreferences {
   static String? getBasicAthToken(){
     return sharedPreferences?.getString(_baseAuthToken);
   }
+
+  /// Cabeceras que identifican al usuario ante el servidor. Van siempre juntas:
+  /// sin la cookie, WordPress rechaza la cabecera Authorization con un 401.
+  /// Vacío si no hay sesión iniciada.
+  static Map<String, String> getSessionHeaders() {
+    final String token = getBasicAthToken() ?? "";
+    final String? userData = sharedPreferences?.getString(_userDataKey);
+    final dynamic data = userData != null ? jsonDecode(userData) : null;
+    final String cookies = data is Map ? "${data['cookies'] ?? ''}" : "";
+    if (token.isEmpty || cookies.isEmpty) return {};
+    return {'Authorization': "Basic $token", 'Cookie': cookies};
+  }
+
   //save assistant logged in data
   static Future<void> saveAssistantLoggedInData(
       {required Assistant assistant,required String basicAuthToken}) async {

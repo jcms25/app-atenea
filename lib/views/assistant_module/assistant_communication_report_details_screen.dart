@@ -6,7 +6,7 @@ import 'package:colegia_atenea/models/login_model.dart';
 import 'package:colegia_atenea/services/api_class.dart';
 import 'package:colegia_atenea/services/app_shared_preferences.dart';
 import 'package:colegia_atenea/utils/text_style.dart';
-import 'package:colegia_atenea/views/assistant_module/assistant_new_communication_screen.dart';
+import 'package:colegia_atenea/views/custom_widgets/chat_photo.dart';
 import 'package:colegia_atenea/views/custom_widgets/custom_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -20,10 +20,8 @@ import '../../utils/app_colors.dart';
 
 class CommunicationDetail extends StatefulWidget {
   final int isCommonMessageOrStudentReport;
-  final bool isButtonView;
   final bool fromParent;
 
-  //0 means user came here to see details of common message.
   //1 means user came here to see details of student report.
   //2 means user came here to see details of student report and user also can see previous report using date  picker.
   final String? messageId;
@@ -34,7 +32,6 @@ class CommunicationDetail extends StatefulWidget {
   const CommunicationDetail(
       {super.key,
       required this.isCommonMessageOrStudentReport,
-      required this.isButtonView,
       required this.fromParent,
       this.messageId,
       this.studentId,
@@ -89,13 +86,9 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
   @override
   void initState() {
     super.initState();
-    titleName = widget.isCommonMessageOrStudentReport == 0
-        ? 'cmn_det'.tr
-        : widget.isCommonMessageOrStudentReport == 1
-            ? 'cmn_report'.tr
-            : "";
-    if (widget.isCommonMessageOrStudentReport == 0 ||
-        widget.isCommonMessageOrStudentReport == 1) {
+    titleName =
+        widget.isCommonMessageOrStudentReport == 1 ? 'cmn_report'.tr : "";
+    if (widget.isCommonMessageOrStudentReport == 1) {
       getCommunicationDetail(
           isCommonMessageOrStudentReport:
               widget.isCommonMessageOrStudentReport);
@@ -238,7 +231,7 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
                                   ],
                                 )),
                             Visibility(
-                                visible: childName != null && widget.isCommonMessageOrStudentReport != 0,
+                                visible: childName != null,
                                 child: Padding(
                                   padding: const EdgeInsets.all(10),
                                   child: Row(
@@ -265,27 +258,19 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
                       const SizedBox(
                         height: 15,
                       ),
-                      widget.isCommonMessageOrStudentReport == 0
-                          ? const SizedBox.shrink()
-                          : Text(
+                      Text(
                               'asRpt'.tr,
                               style: const TextStyle(fontSize: 20),
                             ),
-                      widget.isCommonMessageOrStudentReport == 0
-                          ? const SizedBox.shrink()
-                          : const SizedBox(
+                      const SizedBox(
                               height: 10,
                             ),
-                      widget.isCommonMessageOrStudentReport == 0
-                          ? const SizedBox.shrink()
-                          : studentReport.isEmpty
+                      studentReport.isEmpty
                               ? const SizedBox.shrink()
                               : const SizedBox(
                                   height: 10,
                                 ),
-                      widget.isCommonMessageOrStudentReport == 0
-                          ? const SizedBox.shrink()
-                          : Padding(
+                      Padding(
                               padding: const EdgeInsets.only(left: 20),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,16 +311,12 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
                                 ],
                               ),
                             ),
-                      widget.isCommonMessageOrStudentReport == 0
-                          ? const SizedBox.shrink()
-                          : studentReport.isEmpty
+                      studentReport.isEmpty
                               ? const SizedBox.shrink()
                               : const SizedBox(
                                   height: 10,
                                 ),
-                      widget.isCommonMessageOrStudentReport == 0
-                          ? const SizedBox.shrink()
-                          : studentReport.isEmpty
+                      studentReport.isEmpty
                               ? const SizedBox.shrink()
                               : Container(
                                   decoration: BoxDecoration(
@@ -343,9 +324,7 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
                                           color: AppColors.primary, width: 3)),
                                   child: Column(
                                     children: [
-                                      widget.isCommonMessageOrStudentReport == 0
-                                          ? const SizedBox.shrink()
-                                          : studentReport.isEmpty
+                                      studentReport.isEmpty
                                               ? const SizedBox.shrink()
                                               : CustomTableRow(
                                                   'asHrs'.tr,
@@ -411,34 +390,13 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
                               const SizedBox(
                                 height: 5,
                               ),
-                              GestureDetector(
-                                onTap: () {
-                                  _launchAttachment(attachments!);
-                                },
-                                child: Container(
-                                  width: MediaQuery.of(context).size.width,
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                      // color:
-                                      //     AppColors.primary.withOpacity(0.05)
-                                      color: AppColors.primary.withValues(alpha: 0.05)
-                                  ),
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: AutoSizeText(
-                                      attachments == null
-                                          ? ""
-                                          : attachments!.split("/").last,
-                                      style: const TextStyle(
-                                          fontFamily: "Outfit",
-                                          fontWeight: FontWeight.w400,
-                                          fontSize: 16,
-                                          color: AppColors.secondary),
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              if (isPhotoUrl(attachments ?? ""))
+                                ChatPhoto(
+                                  url: attachments!,
+                                  fallback: _attachmentLink(),
+                                )
+                              else
+                                _attachmentLink(),
                             ],
                           ))
                     ],
@@ -456,25 +414,6 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
                 child: const LoadingLayout(),
               ))
         ],
-      ),
-      floatingActionButton: Visibility(
-        visible: widget.isButtonView,
-        child: FloatingActionButton(
-          backgroundColor: AppColors.primary,
-          elevation: 0,
-          onPressed: () {
-            Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => const NewCommunication(
-                          isCommonMessageOrStudentReport: 0,
-                        )));
-          },
-          child: const Icon(
-            Icons.add,
-            color: AppColors.white,
-          ),
-        ),
       ),
     );
   }
@@ -499,7 +438,7 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
       String? studentId}) async {
     // ApiClass apiClass = ApiClass();
     // SessionManagement sessionManagement = SessionManagement();
-    String token = "";
+    String token = AppSharedPreferences.getBasicAthToken() ?? "";
     String cookie = "";
     String? role = AppSharedPreferences.getUserLoggedInRole();
     if (role == "assistant") {
@@ -509,90 +448,20 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
     } else {
       // Parentlogin parentLogin = await sessionManagement.getModelParent('');
       Userdata? userdata = AppSharedPreferences.getUserData();
-      token = AppSharedPreferences.getBasicAthToken() ?? "";
       cookie = userdata?.cookies ?? "";
     }
-    if (isCommonMessageOrStudentReport == 0) {
-      //this will  get details of common message.
+    //this will get details of student report message.
+    if (isCommonMessageOrStudentReport == 1) {
+      //means user came here to just see student report message detail from message list screen.
       setState(() {
         isLoading = true;
       });
       dynamic res = await ApiClass().getMessageDetails(
-          isCommonOrStudentReport: 0,
           token: token,
           messageId: widget.messageId!,
           cookie: cookie);
       if (res['status']) {
-        MessageDetailModel commonMessageModel =
-            MessageDetailModel.fromJson(res);
-        setState(() {
-          messageDetailModel = commonMessageModel;
-          messageDate = commonMessageModel.data.mDate == null
-              ? ""
-              : DateFormat("dd-MM-yy").format(commonMessageModel.data.mDate!);
-          subject = commonMessageModel.data.subject ?? "";
-          message = commonMessageModel.data.msg ?? "";
-          attachments = commonMessageModel.data.attachments;
-          receiverName = widget.receiverName ?? "";
-          titleName = 'cmn_det'.tr;
-          isLoading = false;
-        });
-      } else {
-        setState(() {
-          isLoading = false;
-        });
-      }
-    } else {
-      //this will get details of student report message.
-      if (isCommonMessageOrStudentReport == 1) {
-        //means user came here to just see student report message detail from message list screen.
-        setState(() {
-          isLoading = true;
-        });
-        dynamic res = await ApiClass().getMessageDetails(
-            isCommonOrStudentReport: 1,
-            token: token,
-            messageId: widget.messageId!,
-            cookie: cookie);
-        if (res['status']) {
-          if (isCommonMessageOrStudentReport == 1) {
-            MessageDetailModel studentReportDetailModel =
-                MessageDetailModel.fromJson(res);
-            setState(() {
-              messageDetailModel = studentReportDetailModel;
-              studentReport = studentReportDetailModel.data.reportData;
-              message = studentReportDetailModel.data.msg ?? "";
-              messageDate = studentReportDetailModel.data.mDate == null
-                  ? ""
-                  : DateFormat("dd-MM-yy")
-                      .format(studentReportDetailModel.data.mDate!);
-              subject = studentReportDetailModel.data.subject ?? "";
-              attachments = studentReportDetailModel.data.attachments;
-              childName = studentReportDetailModel.data.studentName;
-              receiverName = widget.receiverName ??
-                  studentReportDetailModel.data.receiverName!;
-              titleName = 'cmn_report'.tr;
-              isLoading = false;
-            });
-          }
-        } else {
-          setState(() {
-            isLoading = false;
-          });
-        }
-      } else {
-        //user can also see older report of student
-        //user came here from clicking on child list screen.
-        setState(() {
-          isLoading = true;
-          receiverName = "";
-        });
-        dynamic res = await ApiClass().getMessageDetailsUsingDate(
-            token: token,
-            date: dateForMessage!,
-            studentId: studentId!,
-            cookie: cookie);
-        if (res['status']) {
+        if (isCommonMessageOrStudentReport == 1) {
           MessageDetailModel studentReportDetailModel =
               MessageDetailModel.fromJson(res);
           setState(() {
@@ -605,28 +474,95 @@ class CommunicationDetailChild extends State<CommunicationDetail> {
                     .format(studentReportDetailModel.data.mDate!);
             subject = studentReportDetailModel.data.subject ?? "";
             attachments = studentReportDetailModel.data.attachments;
-            titleName = studentReportDetailModel.data.slotId == null
-                ? 'cmn_det'.tr
-                : 'cmn_report'.tr;
-            receiverName = studentReportDetailModel.data.receiverName ??
+            childName = studentReportDetailModel.data.studentName;
+            receiverName = widget.receiverName ??
                 studentReportDetailModel.data.receiverName!;
-            childName = studentReportDetailModel.data.studentName ?? "-";
+            titleName = 'cmn_report'.tr;
             isLoading = false;
-          });
-        } else {
-          setState(() {
-            studentReport = [];
-            isLoading = false;
-            message = "There is no message available for selected date.";
-            messageDate =
-                DateFormat("dd-MM-yy").format(DateTime.parse(dateForMessage));
-            subject = "-";
-            receiverName = "-";
-            titleName = 'cmn_det'.tr;
           });
         }
+      } else {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    } else {
+      //user can also see older report of student
+      //user came here from clicking on child list screen.
+      setState(() {
+        isLoading = true;
+        receiverName = "";
+      });
+      dynamic res = await ApiClass().getMessageDetailsUsingDate(
+          token: token,
+          date: dateForMessage!,
+          studentId: studentId!,
+          cookie: cookie);
+      if (res['status']) {
+        MessageDetailModel studentReportDetailModel =
+            MessageDetailModel.fromJson(res);
+        setState(() {
+          messageDetailModel = studentReportDetailModel;
+          studentReport = studentReportDetailModel.data.reportData;
+          message = studentReportDetailModel.data.msg ?? "";
+          messageDate = studentReportDetailModel.data.mDate == null
+              ? ""
+              : DateFormat("dd-MM-yy")
+                  .format(studentReportDetailModel.data.mDate!);
+          subject = studentReportDetailModel.data.subject ?? "";
+          attachments = studentReportDetailModel.data.attachments;
+          titleName = studentReportDetailModel.data.slotId == null
+              ? 'cmn_det'.tr
+              : 'cmn_report'.tr;
+          receiverName = studentReportDetailModel.data.receiverName ??
+              studentReportDetailModel.data.receiverName!;
+          childName = studentReportDetailModel.data.studentName ?? "-";
+          isLoading = false;
+        });
+      } else {
+        setState(() {
+          studentReport = [];
+          isLoading = false;
+          message = "There is no message available for selected date.";
+          messageDate =
+              DateFormat("dd-MM-yy").format(DateTime.parse(dateForMessage));
+          subject = "-";
+          receiverName = "-";
+          titleName = 'cmn_det'.tr;
+        });
       }
     }
+  }
+
+  Widget _attachmentLink() {
+    return GestureDetector(
+      onTap: () {
+        _launchAttachment(attachments!);
+      },
+      child: Container(
+        width: MediaQuery.of(context).size.width,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(5),
+            // color:
+            //     AppColors.primary.withOpacity(0.05)
+            color: AppColors.primary.withValues(alpha: 0.05)
+        ),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: AutoSizeText(
+            attachments == null
+                ? ""
+                : attachments!.split("/").last,
+            style: const TextStyle(
+                fontFamily: "Outfit",
+                fontWeight: FontWeight.w400,
+                fontSize: 16,
+                color: AppColors.secondary),
+          ),
+        ),
+      ),
+    );
   }
 
   void _launchAttachment(String attachment) async {

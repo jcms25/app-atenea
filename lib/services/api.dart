@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart';
 
+import 'app_shared_preferences.dart';
+
 enum RequestType { post, get , delete}
 
 class Api {
@@ -64,6 +66,9 @@ class Api {
   static const String _markChatRead = "mark-chat-read";
   static String get markChatRead => _markChatRead;
 
+  static const String _clearChat = "clear-chat";
+  static String get clearChat => _clearChat;
+
   static const String _updateDeviceToken = "update-device-token";
   static String get updateDeviceToken => _updateDeviceToken;
 
@@ -95,6 +100,10 @@ class Api {
   static const String _evaluationIniEndPoint = "evaluation-ini";
   static String get evaluationIniEndPoint => _evaluationIniEndPoint;
 
+  //tienda: categorías ocultas en woo-close (menú lateral)
+  static const String _tiendaHiddenCategoriesEndPoint = "tienda/categorias-ocultas";
+  static String get tiendaHiddenCategoriesEndPoint => _tiendaHiddenCategoriesEndPoint;
+
 
   static const String _updateStudentProfile = "update_student_profile";
   static String get updateStudentProfile => _updateStudentProfile;
@@ -111,6 +120,9 @@ class Api {
 
  static const String _teacherClassList = "teacher/classlist";
  static String get teacherClassList => _teacherClassList;
+
+  static const String _assistantClassList = "classlist";
+  static String get assistantClassList => _assistantClassList;
 
  static const String _teacherSubjectList = "teacher/subjectlist";
  static String get teacherSubjectList => _teacherSubjectList;
@@ -354,6 +366,9 @@ class Api {
     static const String _solicitudesMisSolicitudesEndPoint = "solicitudes/mis-solicitudes";
     static String get solicitudesMisSolicitudesEndPoint => _solicitudesMisSolicitudesEndPoint;
 
+    /// Rutas anteriores al inicio de sesión: no llevan credenciales.
+    static const Set<String> _publicEndPoints = {_loginEndpoint, _getUserRoles};
+
     static Future<Map<String, dynamic>> httpRequest(
       {required RequestType requestType,
       required String endPoint,
@@ -361,22 +376,27 @@ class Api {
       Map<String, dynamic>? body}) async {
 
     try {
+      final Map<String, String> headers = {
+        if (!_publicEndPoints.contains(endPoint))
+          ...AppSharedPreferences.getSessionHeaders(),
+        ...?header,
+      };
       Response response;
       if (requestType == RequestType.get) {
-        response = await get(Uri.parse("$_baseURL/$endPoint"), headers: header,);
+        response = await get(Uri.parse("$_baseURL/$endPoint"), headers: headers,);
       } else if (requestType == RequestType.delete){
-        response = await delete(Uri.parse("$_baseURL/$endPoint"),headers: header);
+        response = await delete(Uri.parse("$_baseURL/$endPoint"),headers: headers);
       }
       else {
         response = await post(Uri.parse("$_baseURL/$endPoint"),
-            headers: header, body: body);
+            headers: headers, body: body);
       }
       if (response.statusCode == 200) {
         dynamic res = jsonDecode(response.body);
         return res;
       }
       else if (response.statusCode == 401) {
-        return {"status": false, "message": "No autorizado"};
+        return {"status": false, "unauthorized": true, "message": "No autorizado"};
       }
         else {
         return {"status": false, "message": "Por favor, inténtalo de nuevo"};

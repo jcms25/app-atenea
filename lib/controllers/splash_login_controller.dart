@@ -236,6 +236,7 @@ class SplashLoginController extends ChangeNotifier {
           assistantController.setAssistant(assistant: assistant.userdata?.data);
           studentParentTeacherController.setLoginModel(
               userdata: assistant.userdata?.data.toStoreUserdata());
+          studentParentTeacherController.setRole(role: RoleType.assistant);
           await _fetchAndSaveAvailableRoles(userName: userName, userPassword: userPassword);
           Get.offNamedUntil(AppRoutes.assistantMainScreen, (route) => false);
           setIsLoading(isLoading: false);
@@ -322,6 +323,7 @@ class SplashLoginController extends ChangeNotifier {
         assitantController?.setAssistant(assistant: assistant);
         studentParentTeacherController?.setLoginModel(
             userdata: assistant?.toStoreUserdata());
+        studentParentTeacherController?.setRole(role: RoleType.assistant);
         updateDeviceToken();
         Get.offNamedUntil(AppRoutes.assistantMainScreen, (routes) => false);
       }
@@ -354,10 +356,6 @@ class SplashLoginController extends ChangeNotifier {
       String? fcmToken = await FirebaseMessaging.instance.getToken();
       if (fcmToken == null || fcmToken.isEmpty) return;
 
-      // El endpoint update-device-token usa permission_callback
-      // '__return_true' y recibe el uid por el body. NO se envía
-      // cabecera Authorization: hacerlo dispara una autenticación
-      // en WordPress que devuelve 401.
       await Api.httpRequest(
         requestType: RequestType.post,
         endPoint: Api.updateDeviceToken,
@@ -477,6 +475,7 @@ class SplashLoginController extends ChangeNotifier {
           assistantController.setAssistant(assistant: assistant.userdata?.data);
           studentParentTeacherController.setLoginModel(
               userdata: assistant.userdata?.data.toStoreUserdata());
+          studentParentTeacherController.setRole(role: RoleType.assistant);
           setIsLoading(isLoading: false);
           Get.offNamedUntil(AppRoutes.assistantMainScreen, (route) => false);
         }

@@ -10,8 +10,8 @@ import '../../services/api_class.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/text_style.dart';
 import '../custom_widgets/custom_loader.dart';
+import '../custom_widgets/empty_list_widget.dart';
 import 'assistant_communication_report_details_screen.dart';
-import 'assistant_communication_list_screen.dart';
 
 class ReportListScreen extends StatefulWidget {
   final String showInParent;
@@ -143,7 +143,7 @@ class ReportList extends StatelessWidget {
                         builder: (context) => CommunicationDetail(
                           isCommonMessageOrStudentReport: 1,
                           messageId: messageData.id,
-                          receiverName: messageData.recieverName, isButtonView: false,
+                          receiverName: messageData.recieverName,
                           fromParent: false,
                         )));
               },

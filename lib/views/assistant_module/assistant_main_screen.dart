@@ -1,9 +1,9 @@
 import 'package:colegia_atenea/controllers/assistant_controller.dart';
 import 'package:colegia_atenea/utils/app_constants.dart';
 import 'package:colegia_atenea/utils/app_textstyle.dart';
-import 'package:colegia_atenea/views/assistant_module/assistant_communication_common_message_list_screen.dart';
 import 'package:colegia_atenea/views/assistant_module/assistant_communication_report_message_list_screen.dart';
 import 'package:colegia_atenea/views/assistant_module/assistant_drawer_widget.dart';
+import 'package:colegia_atenea/views/screens/message_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:provider/provider.dart';
@@ -29,20 +29,27 @@ class AssistantScreen extends StatefulWidget {
 
 class AssistantScreenChild extends State<AssistantScreen> {
 
-  Worker? _avisoJornada;
+  Worker? _avisoPendiente;
 
   @override
   void initState() {
     super.initState();
-    // Aviso de fichaje: con la app recién abierta (cerrada antes) y con la app ya abierta
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => abrirJornadaSiPendiente());
-    _avisoJornada = ever(pendingDeepLink, (_) => abrirJornadaSiPendiente());
+    // Avisos (fichaje y mensajes): con la app recién abierta (cerrada antes) y con la app ya abierta
+    WidgetsBinding.instance.addPostFrameCallback((_) => _atenderAviso());
+    _avisoPendiente = ever(pendingDeepLink, (_) => _atenderAviso());
+  }
+
+  void _atenderAviso() {
+    if (abrirJornadaSiPendiente()) return;
+    if (pendingDeepLink.value != 'messages') return;
+    pendingDeepLink.value = '';
+    Provider.of<AssistantController>(context, listen: false)
+        .setCurrentBottomIndexSelected(currentBottomIndexSelected: 2);
   }
 
   @override
   void dispose() {
-    _avisoJornada?.dispose();
+    _avisoPendiente?.dispose();
     super.dispose();
   }
 
@@ -88,7 +95,7 @@ class AssistantScreenChild extends State<AssistantScreen> {
                   : assistantController.currentBottomIndexSelected == 1
                       ? const ChildScreen()
                       : assistantController.currentBottomIndexSelected == 2
-                          ? const CommonMessageListScreen()
+                          ? const MessageScreen(studentOrParent: "0")
                           : const ReportListScreen(showInParent: "2");
             },
           ),

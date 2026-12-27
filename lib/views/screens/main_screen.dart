@@ -45,6 +45,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   StudentParentTeacherController? studentParentTeacherController;
+  Worker? _deepLinkWorker;
 
   @override
   void initState() {
@@ -76,7 +77,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     });
 
   // Escuchar cambios en pendingDeepLink en tiempo real
-    ever(pendingDeepLink, (String destination) {
+    _deepLinkWorker = ever(pendingDeepLink, (String destination) {
       _processPendingDeepLink(destination);
     });
 
@@ -86,6 +87,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _deepLinkWorker?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -347,7 +349,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 topLeft: Radius.circular(30), topRight: Radius.circular(30))),
         child: Consumer<StudentParentTeacherController>(
           builder: (context, appController, child) {
-            return BottomNavigationBar(
+            // SafeArea ya deja libre la barra del sistema. Con el teclado a la
+            // vista, el menú volvería a sumarla y no cabría en su altura.
+            return MediaQuery.removeViewPadding(
+                context: context,
+                removeBottom: true,
+                child: BottomNavigationBar(
                 backgroundColor: AppColors.transparent,
                 currentIndex: appController.currentBottomIndexSelected,
                 showUnselectedLabels: false,
@@ -423,7 +430,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                                       height: 25,
                                     ),
                                     label: e.optionName);
-                              }).toList());
+                              }).toList()));
           },
         ),
       ),

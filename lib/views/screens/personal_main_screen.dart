@@ -146,7 +146,8 @@ class _PersonalMainScreenState extends State<PersonalMainScreen> {
           requestType: RequestType.post,
           endPoint: Api.logoutEndPoint,
           body: <String, dynamic>{'user_id': userId});
-      if (response['status'] == true) {
+      // Con la sesión caducada el servidor responde 401: se cierra igual en el móvil.
+      if (response['status'] == true || response['unauthorized'] == true) {
         await AppSharedPreferences.loggedOutUser();
         Get.offNamedUntil(AppRoutes.loginScreen, (routes) => false);
         return;
